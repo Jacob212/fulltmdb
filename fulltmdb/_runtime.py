@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC
 from email.utils import parsedate_to_datetime
 from typing import Any, Self
+from urllib.parse import quote
 
 import httpx
 
@@ -34,9 +35,56 @@ def require_token(value: str | None, name: str) -> str:
     return value
 
 
-def check_ids(*values: int) -> None:
-    if any(type(value) is not int or value <= 0 for value in values):
-        raise ValueError("Expected positive integer IDs")
+def path_segment(name: str, value: object, numeric: bool) -> str:
+    if numeric:
+        minimum = 0 if name in ("season_number", "episode_number") else 1
+        if type(value) is not int or value < minimum:
+            raise ValueError(f"Invalid {name}")
+    elif (
+        not isinstance(value, str)
+        or not value.strip()
+        or value in (".", "..")
+        or "/" in value
+    ):
+        raise ValueError(f"Invalid {name}")
+    if name == "time_window" and value not in ("day", "week"):
+        raise ValueError("Expected day or week")
+    return quote(str(value), safe="")
+
+
+def validate_body(values: dict[str, Any], types: dict[str, str]) -> dict[str, Any]:
+    body = {}
+    for field, spec in types.items():
+        value = values[field]
+        if value is None and spec.endswith("?"):
+            continue
+        kind = spec.rstrip("?")
+        if kind == "media" and value not in ("movie", "tv"):
+            raise ValueError("Expected movie or tv")
+        if kind == "int" and (type(value) is not int or value <= 0):
+            raise ValueError(f"Invalid {field}")
+        if kind == "bool" and type(value) is not bool:
+            raise ValueError(f"Expected boolean {field}")
+        if kind == "str" and not isinstance(value, str):
+            raise ValueError(f"Expected string {field}")
+        if kind == "float" and (
+            type(value) not in (int, float) or not 0.5 <= value <= 10 or value % 0.5
+        ):
+            raise ValueError("Ratings must be half steps from 0.5 to 10")
+        if kind == "items":
+            if not isinstance(value, list) or not value:
+                raise ValueError("Expected a nonempty list of items")
+            for item in value:
+                if (
+                    not isinstance(item, dict)
+                    or not {"media_id", "media_type"} <= item.keys()
+                ):
+                    raise ValueError("Expected media_id and media_type")
+                validate_body(item, {"media_id": "int", "media_type": "media"})
+        body[field] = value
+    if not body and types and "sort_by" in types:
+        raise ValueError("Supply at least one list change")
+    return body
 
 
 def retry_after(response: httpx.Response) -> float | None:
@@ -54,7 +102,7 @@ def retry_after(response: httpx.Response) -> float | None:
         return None
 
 
-def decode(response: httpx.Response) -> dict[str, Any]:
+def decode(response: httpx.Response) -> Any:
     status = response.status_code
     if status == 204:
         return {}
@@ -62,6 +110,8 @@ def decode(response: httpx.Response) -> dict[str, Any]:
         result = response.json()
     except ValueError:
         result = None
+    if isinstance(result, list) and response.is_success:
+        return result
     if (
         isinstance(result, dict)
         and response.is_success
@@ -153,14 +203,28 @@ class BaseRuntime:
         query = {k: v for k, v in params.items() if v is not None}
         # HTTPX 0.27 does not apply client timeouts to prebuilt requests.
         extensions: dict[str, Any] = {"timeout": self._http.timeout.as_dict()}
-        if policy == "destructive":
+        if policy == "user":
             token = require_token(self._user, "user_token")
-        elif policy == "session":
-            extensions["tmdb_session"] = require_token(
-                query.pop("session_id", self._session), "session_id"
-            )
-        elif policy != "public":
+        elif policy == "optional_user":
+            if self._user is not None:
+                token = require_token(self._user, "user_token")
+        elif policy in {"session", "optional_session", "session_or_guest"}:
+            guest = query.pop("guest_session_id", None)
+            if guest is not None:
+                if policy != "session_or_guest" or "session_id" in query:
+                    raise ValueError("Choose one session type")
+                extensions["tmdb_guest"] = require_token(guest, "guest_session_id")
+            else:
+                session = query.pop("session_id", self._session)
+                if session is not None or policy != "optional_session":
+                    extensions["tmdb_session"] = require_token(session, "session_id")
+        elif policy not in {"app", "public"}:
             raise ValueError("Unknown authentication policy")
+        if path.startswith("/3/guest_session/"):
+            parts = path.split("/")
+            extensions["tmdb_guest_path"] = parts[3]
+            parts[3] = "redacted"
+            path = "/".join(parts)
         safe = (
             policy == "public"
             and method == "GET"
@@ -190,12 +254,12 @@ class BaseRuntime:
         key = str(request.url) if safe and self._cache and not disable_cache else None
         return Call(request, safe, key)
 
-    def _cached(self, call: Call) -> dict[str, Any] | None:
+    def _cached(self, call: Call) -> Any:
         if self._cache and call.cache_key:
             return self._cache.get(call.cache_key)
         return None
 
-    def _finish(self, call: Call, response: httpx.Response) -> dict[str, Any]:
+    def _finish(self, call: Call, response: httpx.Response) -> Any:
         result = decode(response)
         directives = response.headers.get("cache-control", "").lower()
         if (
@@ -239,7 +303,7 @@ class SyncRuntime(BaseRuntime):
             transport=SessionTransport(transport or httpx.HTTPTransport()),
         )
 
-    def _send(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
+    def _send(self, method: str, path: str, **kwargs: Any) -> Any:
         if self._http.is_closed:
             raise RuntimeError("TMDB client is closed")
         call = self._prepare(method, path, **kwargs)
@@ -305,7 +369,7 @@ class AsyncRuntime(BaseRuntime):
             transport=AsyncSessionTransport(transport or httpx.AsyncHTTPTransport()),
         )
 
-    async def _send(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
+    async def _send(self, method: str, path: str, **kwargs: Any) -> Any:
         if self._http.is_closed:
             raise RuntimeError("TMDB client is closed")
         call = self._prepare(method, path, **kwargs)

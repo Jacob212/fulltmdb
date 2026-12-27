@@ -1,4 +1,4 @@
-"""Build the four-operation pilot from reviewed OpenAPI inputs, entirely offline."""
+"""Project pinned TMDB OpenAPI documents into deterministic offline clients."""
 
 import argparse
 import hashlib
@@ -7,7 +7,6 @@ import keyword
 import re
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 from jinja2 import Environment, StrictUndefined
@@ -16,33 +15,47 @@ ROOT = Path(__file__).resolve().parents[1]
 SPECS = ROOT / "specs"
 SNAPSHOT = SPECS / "operations.json"
 OUTPUT = ROOT / "fulltmdb/_generated.py"
-PILOT = tomllib.loads((SPECS / "pilot.toml").read_text())
-TYPES = {"integer": "int", "string": "str", "boolean": "bool"}
+RULES = json.loads((SPECS / "routes.json").read_text())
+TYPES = {"integer": "int", "number": "float", "string": "str", "boolean": "bool"}
+BODY_TYPES = {
+    "str": "str",
+    "int": "int",
+    "bool": "bool",
+    "float": "float",
+    "media": 'Literal["movie", "tv"]',
+    "items": "list[dict[str, Any]]",
+}
+VERBS = {"get", "post", "delete", "put", "patch", "head", "options", "trace"}
 
 
-def project(files):
-    """Retain the route inventory and only the request metadata needed for the pilot."""
-    pins = json.loads((SPECS / "lock.json").read_text())
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON key {key}")
+        result[key] = value
+    return result
+
+
+def project(files, pins=None):
+    """Keep request metadata and response shapes. Never store credential examples."""
+    if pins is None:
+        pins = json.loads((SPECS / "lock.json").read_text())
     result = {}
     for version, path in zip(("3", "4"), files, strict=True):
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != pins[version]["sha256"]:
             raise ValueError(f"Unpinned spec {path}")
-        doc = json.loads(raw)
-        if doc["openapi"] != "3.1.0" or doc["info"]["version"] != version:
+        doc = json.loads(raw, object_pairs_hook=unique)
+        if (
+            doc["openapi"] != "3.1.0"
+            or doc["info"]["version"] != version
+            or not doc["paths"]
+        ):
             raise ValueError(f"Unexpected specification {path}")
         for route, methods in doc["paths"].items():
             for verb, op in methods.items():
-                if verb not in {
-                    "get",
-                    "post",
-                    "delete",
-                    "put",
-                    "patch",
-                    "head",
-                    "options",
-                    "trace",
-                }:
+                if verb not in VERBS:
                     continue
                 key = f"{verb.upper()} {route}"
                 if key in result:
@@ -50,19 +63,46 @@ def project(files):
                 entry = {"id": op["operationId"]}
                 result[key] = entry
                 if (
-                    key == "POST /"
+                    version == "4"
+                    and key == "POST /"
                     and op["operationId"] == "getting-started"
                     and "responses" not in op
                 ):
                     entry["excluded"] = "Documentation placeholder without responses"
-                if key not in PILOT:
                     continue
-                if methods.get("parameters") or "responses" not in op:
-                    raise ValueError(f"Review path parameters or responses for {key}")
-                entry["parameters"] = [
-                    {k: v for k, v in param.items() if k != "description"}
-                    for param in op.get("parameters", [])
-                ]
+                if (
+                    not route.startswith(f"/{version}/")
+                    or methods.get("parameters")
+                    or not op.get("responses")
+                ):
+                    raise ValueError(f"Review path or responses for {key}")
+                entry["parameters"] = []
+                for a in op.get("parameters", []):
+                    if a.get("style") or "$ref" in a:
+                        raise ValueError(f"Unsupported parameter for {key}")
+                    entry["parameters"].append(
+                        {
+                            "name": a["name"],
+                            "in": a["in"],
+                            "required": a.get("required", False),
+                            "schema": {
+                                k: v
+                                for k, v in a["schema"].items()
+                                if k
+                                in (
+                                    "type",
+                                    "enum",
+                                    "minimum",
+                                    "maximum",
+                                    "default",
+                                    "format",
+                                )
+                            },
+                        }
+                    )
+                schema = op["responses"]["200"]["content"]["application/json"]["schema"]
+                entry["result"] = schema["type"]
+                entry["deprecated"] = op.get("deprecated", False)
                 if "requestBody" in op:
                     media = op["requestBody"]["content"]["application/json"]
                     if set(media["schema"]["properties"]) != {"RAW_BODY"}:
@@ -73,35 +113,87 @@ def project(files):
     return json.dumps(result, indent=2, sort_keys=True) + "\n"
 
 
+def identifier(name):
+    if not re.fullmatch("[a-z][a-z0-9_]*", name) or keyword.iskeyword(name):
+        raise ValueError(f"Unsupported identifier {name}")
+    return name
+
+
 def operation(key, entry, rule):
     verb, path = key.split()
-    group, name = rule["name"].split(".")
+    path = rule.get("route", path)
+    if not re.fullmatch(r"/[34]/[a-z0-9_/{}]+", path):
+        raise ValueError(f"Unexpected path {path}")
+    group, name = rule["name"].removeprefix("v4.").split(".")
+    identifier(group)
+    identifier(name)
     policy = rule["policy"]
     body = rule.get("body", {})
     if entry["id"] != rule["id"] or sorted(body) != entry.get("body_fields", []):
         raise ValueError(f"Stale override for {key}")
-    if policy not in {"session", "destructive", "public"}:
+    if policy not in {
+        "app",
+        "user",
+        "optional_user",
+        "session",
+        "optional_session",
+        "session_or_guest",
+        "public",
+    }:
         raise ValueError(f"Unreviewed policy for {key}")
-    if path.endswith("/clear") and policy != "destructive":
-        raise ValueError("List clearing needs explicit confirmation")
-    required, optional, query, ids = [], [], [], []
-    for param in entry["parameters"]:
-        field = param["name"]
-        if not field.isidentifier() or keyword.iskeyword(field):
-            raise ValueError(f"Map unsupported field {field}")
+    if policy == "public" and (
+        verb != "GET"
+        or body
+        or path.endswith("/clear")
+        or path.startswith(
+            ("/4/", "/3/authentication", "/3/account/", "/3/guest_session/")
+        )
+    ):
+        raise ValueError(f"Unsafe public policy for {key}")
+    params = list(entry["parameters"])
+    if "missing_path" in rule:
+        if params:
+            raise ValueError(f"Review stale parameter override for {key}")
+        params.append(
+            {
+                "name": rule["missing_path"],
+                "in": "path",
+                "schema": {"type": "integer"},
+                "required": True,
+            }
+        )
+    required, optional, query, ids, segments = [], [], {}, [], {}
+    seen = {"self", "disable_cache"}
+    for param in params:
+        wire = param["name"]
+        if param["in"] == "header" and wire == "Content-Type":
+            continue  # HTTPX supplies application/json when sending a JSON body.
+        field = identifier(wire.replace(".", "_"))
+        if field in seen or field in body:
+            raise ValueError(f"Parameter collision for {key}")
+        seen.add(field)
         kind = TYPES[param["schema"]["type"]]
         if param["in"] == "path":
-            if kind != "int" or not param.get("required"):
-                raise ValueError(f"Unsupported path parameter {field}")
+            if not param.get("required"):
+                raise ValueError(f"Optional path parameter {field}")
             ids.append(field)
+            if field in {
+                "movie_id",
+                "person_id",
+                "series_id",
+                "episode_number",
+                "keyword_id",
+            }:
+                kind = "int"
+            if field == "time_window":
+                kind = 'Literal["day", "week"]'
+            segments[field] = kind
         elif param["in"] == "query":
-            query.append(field)
+            query[wire] = field
+            if field in {"session_id", "confirm"}:
+                continue
         else:
             raise ValueError(f"Unsupported parameter {field}")
-        if policy == "session" and field == "session_id":
-            if kind != "str" or param.get("required"):
-                raise ValueError("Review updated session parameter")
-            continue
         if param.get("required"):
             required.append(f"{field}: {kind}")
         else:
@@ -109,18 +201,24 @@ def operation(key, entry, rule):
     if re.findall(r"{(\w+)}", path) != ids or not re.fullmatch(
         r"[/a-z0-9_]+", re.sub(r"{\w+}", "", path)
     ):
-        raise ValueError(f"Unexpected path {path}")
-    if policy == "session" and "session_id" not in query:
-        raise ValueError("Missing session parameter")
-    extra = [f"{k}: {v}" for k, v in body.items()]
-    if policy == "session":
+        raise ValueError(f"Unresolved path parameters for {key}")
+    if ("session_id" in query) != ("session" in policy):
+        raise ValueError(f"Review session policy for {key}")
+    if "session_id" in query:
         required.append("session_id: str | None = None")
+    extra = []
+    for field, kind in body.items():
+        identifier(field)
+        hint = BODY_TYPES[kind.rstrip("?")]
+        extra.append(
+            f"{field}: {hint}" + (" | None = None" if kind.endswith("?") else "")
+        )
     if policy == "public":
-        if verb != "GET" or body:
-            raise ValueError("Only reviewed public reads may be replayed")
         extra.append("disable_cache: bool = False")
-    if policy == "destructive":
+    if rule.get("confirm"):
         extra.append("confirm: Literal[True]")
+    elif "confirm" in query or path.endswith("/clear"):
+        raise ValueError(f"Confirmation missing for {key}")
     args = required + (["*"] if optional or extra else []) + extra + optional
     return {
         "group": group,
@@ -128,25 +226,27 @@ def operation(key, entry, rule):
         "args": ", ".join(args),
         "query": query,
         "body": body,
-        "ids": ids,
+        "segments": segments,
         "path": path,
         "verb": verb,
         "policy": policy,
         "key": key,
+        "confirm": rule.get("confirm", False),
+        "v4": path.startswith("/4/"),
+        "result": {"object": "dict[str, Any]", "array": "list[Any]"}[entry["result"]],
     }
 
 
-def render(snapshot):
-    ops = [operation(k, snapshot[k], r) for k, r in PILOT.items()]
-    groups = {}
-    for op in ops:
-        methods = groups.setdefault(op["group"], {})
-        if op["name"] in methods:
-            raise ValueError("Duplicate generated method")
-        methods[op["name"]] = op
-    env = Environment(undefined=StrictUndefined)
-    template = env.from_string(Path(__file__).with_name("client.py.j2").read_text())
-    source = template.render(groups=groups)
+def operations(snapshot):
+    active = {k for k, e in snapshot.items() if "excluded" not in e}
+    if active != RULES.keys():
+        raise ValueError(
+            f"Unreviewed or missing operations {sorted(active ^ RULES.keys())}"
+        )
+    return [operation(k, snapshot[k], rule) for k, rule in RULES.items()]
+
+
+def format_python(source):
     return subprocess.run(
         [
             sys.executable,
@@ -162,6 +262,19 @@ def render(snapshot):
         capture_output=True,
         check=True,
     ).stdout
+
+
+def render(snapshot):
+    groups = {}
+    for op in operations(snapshot):
+        cls = ("V4" if op["v4"] else "") + op["group"].title().replace("_", "")
+        methods = groups.setdefault(cls, {})
+        if op["name"] in methods:
+            raise ValueError("Duplicate generated method")
+        methods[op["name"]] = op
+    env = Environment(undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
+    template = env.from_string(Path(__file__).with_name("client.py.j2").read_text())
+    return format_python(template.render(groups=groups))
 
 
 def main():
@@ -181,8 +294,7 @@ def main():
     elif not OUTPUT.exists() or OUTPUT.read_text() != source:
         raise SystemExit("Stale client. Run python -m tools.codegen generate")
     print(
-        f"{len(PILOT)} generated per client, {len(snapshot)} inventoried, "
-        f"{sum('excluded' in op for op in snapshot.values())} excluded"
+        f"{len(RULES)} generated per client, {len(snapshot)} inventoried, {sum('excluded' in op for op in snapshot.values())} excluded"
     )
 
 

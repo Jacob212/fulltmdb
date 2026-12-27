@@ -11,10 +11,10 @@ class ReadCache:
     def __init__(self, ttl: float, capacity: int):
         self._ttl = ttl
         self._capacity = capacity
-        self._items: OrderedDict[str, tuple[float, dict[str, Any]]] = OrderedDict()
+        self._items: OrderedDict[str, tuple[float, Any]] = OrderedDict()
         self._lock = Lock()
 
-    def get(self, key: str) -> dict[str, Any] | None:
+    def get(self, key: str) -> Any | None:
         with self._lock:
             entry = self._items.get(key)
             if entry is None:
@@ -25,7 +25,7 @@ class ReadCache:
             self._items.move_to_end(key)
             return deepcopy(entry[1])
 
-    def put(self, key: str, value: dict[str, Any]) -> None:
+    def put(self, key: str, value: Any) -> None:
         with self._lock:
             self._items[key] = (monotonic() + self._ttl, deepcopy(value))
             self._items.move_to_end(key)

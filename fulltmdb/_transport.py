@@ -5,12 +5,22 @@ import httpx
 
 def _wire_request(request: httpx.Request) -> httpx.Request:
     session = request.extensions.pop("tmdb_session", None)
-    if session is None:
+    guest = request.extensions.pop("tmdb_guest", None)
+    guest_path = request.extensions.pop("tmdb_guest_path", None)
+    if session is not None:
+        url = request.url.copy_add_param("session_id", session)
+    elif guest is not None:
+        url = request.url.copy_add_param("guest_session_id", guest)
+    elif guest_path is not None:
+        url = request.url.copy_with(
+            path=request.url.path.replace("/redacted/", f"/{guest_path}/", 1)
+        )
+    else:
         return request
     # Only the underlying transport sees the credential-bearing URL.
     return httpx.Request(
         request.method,
-        request.url.copy_add_param("session_id", session),
+        url,
         headers=request.headers,
         content=request.content,
         extensions=request.extensions,

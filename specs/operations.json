@@ -1,164 +1,2073 @@
 {
   "DELETE /3/authentication/session": {
-    "id": "authentication-delete-session"
+    "body_fields": [
+      "session_id"
+    ],
+    "deprecated": false,
+    "id": "authentication-delete-session",
+    "parameters": [],
+    "result": "object"
   },
   "DELETE /3/list/{list_id}": {
-    "id": "list-delete"
+    "deprecated": false,
+    "id": "list-delete",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "DELETE /3/movie/{movie_id}/rating": {
-    "id": "movie-delete-rating"
+    "deprecated": false,
+    "id": "movie-delete-rating",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Content-Type",
+        "required": false,
+        "schema": {
+          "default": "application/json;charset=utf-8",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "DELETE /3/tv/{series_id}/rating": {
-    "id": "tv-series-delete-rating"
+    "deprecated": false,
+    "id": "tv-series-delete-rating",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Content-Type",
+        "required": false,
+        "schema": {
+          "default": "application/json;charset=utf-8",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "DELETE /3/tv/{series_id}/season/{season_number}/episode/{episode_number}/rating": {
-    "id": "tv-episode-delete-rating"
+    "deprecated": false,
+    "id": "tv-episode-delete-rating",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Content-Type",
+        "required": false,
+        "schema": {
+          "default": "application/json;charset=utf-8",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "episode_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "DELETE /4/auth/access_token": {
-    "id": "auth-logout"
+    "body_fields": [
+      "access_token"
+    ],
+    "deprecated": false,
+    "id": "auth-logout",
+    "parameters": [],
+    "result": "object"
   },
   "DELETE /4/list/{list_id}/items": {
-    "id": "list-remove-items"
+    "body_fields": [
+      "items"
+    ],
+    "deprecated": false,
+    "id": "list-remove-items",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "DELETE /4/{list_id}": {
-    "id": "list-delete"
+    "deprecated": false,
+    "id": "list-delete",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/account/{account_id}": {
-    "id": "account-details"
+    "deprecated": false,
+    "id": "account-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/account/{account_id}/favorite/movies": {
-    "id": "account-get-favorites"
+    "deprecated": false,
+    "id": "account-get-favorites",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/account/{account_id}/favorite/tv": {
-    "id": "account-favorite-tv"
+    "deprecated": false,
+    "id": "account-favorite-tv",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/account/{account_id}/lists": {
-    "id": "account-lists"
+    "deprecated": false,
+    "id": "account-lists",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/account/{account_id}/rated/movies": {
-    "id": "account-rated-movies"
+    "deprecated": false,
+    "id": "account-rated-movies",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/account/{account_id}/rated/tv": {
-    "id": "account-rated-tv"
+    "deprecated": false,
+    "id": "account-rated-tv",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/account/{account_id}/rated/tv/episodes": {
-    "id": "account-rated-tv-episodes"
+    "deprecated": false,
+    "id": "account-rated-tv-episodes",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/account/{account_id}/watchlist/movies": {
-    "id": "account-watchlist-movies"
+    "deprecated": false,
+    "id": "account-watchlist-movies",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/account/{account_id}/watchlist/tv": {
-    "id": "account-watchlist-tv"
+    "deprecated": false,
+    "id": "account-watchlist-tv",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/authentication": {
-    "id": "authentication-validate-key"
+    "deprecated": false,
+    "id": "authentication-validate-key",
+    "parameters": [],
+    "result": "object"
   },
   "GET /3/authentication/guest_session/new": {
-    "id": "authentication-create-guest-session"
+    "deprecated": false,
+    "id": "authentication-create-guest-session",
+    "parameters": [],
+    "result": "object"
   },
   "GET /3/authentication/token/new": {
-    "id": "authentication-create-request-token"
+    "deprecated": false,
+    "id": "authentication-create-request-token",
+    "parameters": [],
+    "result": "object"
   },
   "GET /3/certification/movie/list": {
-    "id": "certification-movie-list"
+    "deprecated": false,
+    "id": "certification-movie-list",
+    "parameters": [],
+    "result": "object"
   },
   "GET /3/certification/tv/list": {
-    "id": "certifications-tv-list"
+    "deprecated": false,
+    "id": "certifications-tv-list",
+    "parameters": [],
+    "result": "object"
   },
   "GET /3/collection/{collection_id}": {
-    "id": "collection-details"
+    "deprecated": false,
+    "id": "collection-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "collection_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/collection/{collection_id}/images": {
-    "id": "collection-images"
+    "deprecated": false,
+    "id": "collection-images",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "collection_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_image_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/collection/{collection_id}/translations": {
-    "id": "collection-translations"
+    "deprecated": false,
+    "id": "collection-translations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "collection_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/company/{company_id}": {
-    "id": "company-details"
+    "deprecated": false,
+    "id": "company-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "company_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/company/{company_id}/alternative_names": {
-    "id": "company-alternative-names"
+    "deprecated": false,
+    "id": "company-alternative-names",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "company_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/company/{company_id}/images": {
-    "id": "company-images"
+    "deprecated": false,
+    "id": "company-images",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "company_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/configuration": {
-    "id": "configuration-details"
+    "deprecated": false,
+    "id": "configuration-details",
+    "parameters": [],
+    "result": "object"
   },
   "GET /3/configuration/countries": {
-    "id": "configuration-countries"
+    "deprecated": false,
+    "id": "configuration-countries",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "array"
   },
   "GET /3/configuration/jobs": {
-    "id": "configuration-jobs"
+    "deprecated": false,
+    "id": "configuration-jobs",
+    "parameters": [],
+    "result": "array"
   },
   "GET /3/configuration/languages": {
-    "id": "configuration-languages"
+    "deprecated": false,
+    "id": "configuration-languages",
+    "parameters": [],
+    "result": "array"
   },
   "GET /3/configuration/primary_translations": {
-    "id": "configuration-primary-translations"
+    "deprecated": false,
+    "id": "configuration-primary-translations",
+    "parameters": [],
+    "result": "array"
   },
   "GET /3/configuration/timezones": {
-    "id": "configuration-timezones"
+    "deprecated": false,
+    "id": "configuration-timezones",
+    "parameters": [],
+    "result": "array"
   },
   "GET /3/credit/{credit_id}": {
-    "id": "credit-details"
+    "deprecated": false,
+    "id": "credit-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "credit_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/discover/movie": {
-    "id": "discover-movie"
+    "deprecated": false,
+    "id": "discover-movie",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "certification",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "certification.gte",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "certification.lte",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "certification_country",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_adult",
+        "required": false,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_video",
+        "required": false,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "primary_release_year",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "primary_release_date.gte",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "primary_release_date.lte",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "release_date.gte",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "release_date.lte",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "popularity.desc",
+          "enum": [
+            "original_title.asc",
+            "original_title.desc",
+            "popularity.asc",
+            "popularity.desc",
+            "revenue.asc",
+            "revenue.desc",
+            "primary_release_date.asc",
+            "title.asc",
+            "title.desc",
+            "primary_release_date.desc",
+            "vote_average.asc",
+            "vote_average.desc",
+            "vote_count.asc",
+            "vote_count.desc"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "vote_average.gte",
+        "required": false,
+        "schema": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      {
+        "in": "query",
+        "name": "vote_average.lte",
+        "required": false,
+        "schema": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      {
+        "in": "query",
+        "name": "vote_count.gte",
+        "required": false,
+        "schema": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      {
+        "in": "query",
+        "name": "vote_count.lte",
+        "required": false,
+        "schema": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      {
+        "in": "query",
+        "name": "watch_region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_cast",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_companies",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_crew",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_genres",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_keywords",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_origin_country",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_original_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_people",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_release_type",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_runtime.gte",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_runtime.lte",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_watch_monetization_types",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_watch_providers",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "without_companies",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "without_genres",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "without_keywords",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "without_watch_providers",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "year",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/discover/tv": {
-    "id": "discover-tv"
+    "deprecated": false,
+    "id": "discover-tv",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "air_date.gte",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "air_date.lte",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "first_air_date_year",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "first_air_date.gte",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "first_air_date.lte",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_adult",
+        "required": false,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_null_first_air_dates",
+        "required": false,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "screened_theatrically",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "popularity.desc",
+          "enum": [
+            "first_air_date.asc",
+            "first_air_date.desc",
+            "name.asc",
+            "name.desc",
+            "original_name.asc",
+            "original_name.desc",
+            "popularity.asc",
+            "popularity.desc",
+            "vote_average.asc",
+            "vote_average.desc",
+            "vote_count.asc",
+            "vote_count.desc"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "timezone",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "vote_average.gte",
+        "required": false,
+        "schema": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      {
+        "in": "query",
+        "name": "vote_average.lte",
+        "required": false,
+        "schema": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      {
+        "in": "query",
+        "name": "vote_count.gte",
+        "required": false,
+        "schema": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      {
+        "in": "query",
+        "name": "vote_count.lte",
+        "required": false,
+        "schema": {
+          "format": "float",
+          "type": "number"
+        }
+      },
+      {
+        "in": "query",
+        "name": "watch_region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_companies",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_genres",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_keywords",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_networks",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_origin_country",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_original_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_runtime.gte",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_runtime.lte",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_status",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_watch_monetization_types",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_watch_providers",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "without_companies",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "without_genres",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "without_keywords",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "without_watch_providers",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "with_type",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/find/{external_id}": {
-    "id": "find-by-id"
+    "deprecated": false,
+    "id": "find-by-id",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "external_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "external_source",
+        "required": true,
+        "schema": {
+          "enum": [
+            "imdb_id",
+            "facebook_id",
+            "instagram_id",
+            "tvdb_id",
+            "tiktok_id",
+            "twitter_id",
+            "wikidata_id",
+            "youtube_id"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/genre/movie/list": {
-    "id": "genre-movie-list"
+    "deprecated": false,
+    "id": "genre-movie-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/genre/tv/list": {
-    "id": "genre-tv-list"
+    "deprecated": false,
+    "id": "genre-tv-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/guest_session/{guest_session_id}/rated/movies": {
-    "id": "guest-session-rated-movies"
+    "deprecated": false,
+    "id": "guest-session-rated-movies",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "guest_session_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/guest_session/{guest_session_id}/rated/tv": {
-    "id": "guest-session-rated-tv"
+    "deprecated": false,
+    "id": "guest-session-rated-tv",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "guest_session_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/guest_session/{guest_session_id}/rated/tv/episodes": {
-    "id": "guest-session-rated-tv-episodes"
+    "deprecated": false,
+    "id": "guest-session-rated-tv-episodes",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "guest_session_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/keyword/{keyword_id}": {
-    "id": "keyword-details"
+    "deprecated": false,
+    "id": "keyword-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "keyword_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/keyword/{keyword_id}/movies": {
-    "id": "keyword-movies"
+    "deprecated": false,
+    "id": "keyword-movies",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "keyword_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_adult",
+        "required": false,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/list/{list_id}": {
-    "id": "list-details"
+    "deprecated": false,
+    "id": "list-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/list/{list_id}/item_status": {
-    "id": "list-check-item-status"
+    "deprecated": false,
+    "id": "list-check-item-status",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "movie_id",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/changes": {
-    "id": "changes-movie-list"
+    "deprecated": false,
+    "id": "changes-movie-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "end_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "start_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/latest": {
-    "id": "movie-latest-id"
+    "deprecated": false,
+    "id": "movie-latest-id",
+    "parameters": [],
+    "result": "object"
   },
   "GET /3/movie/now_playing": {
-    "id": "movie-now-playing-list"
+    "deprecated": false,
+    "id": "movie-now-playing-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/popular": {
-    "id": "movie-popular-list"
+    "deprecated": false,
+    "id": "movie-popular-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/top_rated": {
-    "id": "movie-top-rated-list"
+    "deprecated": false,
+    "id": "movie-top-rated-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/upcoming": {
-    "id": "movie-upcoming-list"
+    "deprecated": false,
+    "id": "movie-upcoming-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}": {
+    "deprecated": false,
     "id": "movie-details",
     "parameters": [
       {
@@ -173,6 +2082,7 @@
       {
         "in": "query",
         "name": "append_to_response",
+        "required": false,
         "schema": {
           "type": "string"
         }
@@ -180,116 +2090,874 @@
       {
         "in": "query",
         "name": "language",
+        "required": false,
         "schema": {
           "default": "en-US",
           "type": "string"
         }
       }
-    ]
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/account_states": {
-    "id": "movie-account-states"
+    "deprecated": false,
+    "id": "movie-account-states",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/alternative_titles": {
-    "id": "movie-alternative-titles"
+    "deprecated": false,
+    "id": "movie-alternative-titles",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "country",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/changes": {
-    "id": "movie-changes"
+    "deprecated": false,
+    "id": "movie-changes",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "end_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "start_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/credits": {
-    "id": "movie-credits"
+    "deprecated": false,
+    "id": "movie-credits",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/external_ids": {
-    "id": "movie-external-ids"
+    "deprecated": false,
+    "id": "movie-external-ids",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/images": {
-    "id": "movie-images"
+    "deprecated": false,
+    "id": "movie-images",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_image_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/keywords": {
-    "id": "movie-keywords"
+    "deprecated": false,
+    "id": "movie-keywords",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/lists": {
-    "id": "movie-lists"
+    "deprecated": false,
+    "id": "movie-lists",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/recommendations": {
-    "id": "movie-recommendations"
+    "deprecated": false,
+    "id": "movie-recommendations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/release_dates": {
-    "id": "movie-release-dates"
+    "deprecated": false,
+    "id": "movie-release-dates",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/reviews": {
-    "id": "movie-reviews"
+    "deprecated": false,
+    "id": "movie-reviews",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/similar": {
-    "id": "movie-similar"
+    "deprecated": false,
+    "id": "movie-similar",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/translations": {
-    "id": "movie-translations"
+    "deprecated": false,
+    "id": "movie-translations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/videos": {
-    "id": "movie-videos"
+    "deprecated": false,
+    "id": "movie-videos",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/movie/{movie_id}/watch/providers": {
-    "id": "movie-watch-providers"
+    "deprecated": false,
+    "id": "movie-watch-providers",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/network/{network_id}": {
-    "id": "network-details"
+    "deprecated": false,
+    "id": "network-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "network_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/network/{network_id}/alternative_names": {
-    "id": "details-copy"
+    "deprecated": false,
+    "id": "details-copy",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "network_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/network/{network_id}/images": {
-    "id": "alternative-names-copy"
+    "deprecated": false,
+    "id": "alternative-names-copy",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "network_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/changes": {
-    "id": "changes-people-list"
+    "deprecated": false,
+    "id": "changes-people-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "end_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "start_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/latest": {
-    "id": "person-latest-id"
+    "deprecated": false,
+    "id": "person-latest-id",
+    "parameters": [],
+    "result": "object"
   },
   "GET /3/person/popular": {
-    "id": "person-popular-list"
+    "deprecated": false,
+    "id": "person-popular-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/{person_id}": {
-    "id": "person-details"
+    "deprecated": false,
+    "id": "person-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "person_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "append_to_response",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/{person_id}/changes": {
-    "id": "person-changes"
+    "deprecated": false,
+    "id": "person-changes",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "person_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "end_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "start_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/{person_id}/combined_credits": {
-    "id": "person-combined-credits"
+    "deprecated": false,
+    "id": "person-combined-credits",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "person_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/{person_id}/external_ids": {
-    "id": "person-external-ids"
+    "deprecated": false,
+    "id": "person-external-ids",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "person_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/{person_id}/images": {
-    "id": "person-images"
+    "deprecated": false,
+    "id": "person-images",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "person_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/{person_id}/movie_credits": {
-    "id": "person-movie-credits"
+    "deprecated": false,
+    "id": "person-movie-credits",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "person_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/{person_id}/tagged_images": {
-    "id": "person-tagged-images"
+    "deprecated": false,
+    "id": "person-tagged-images",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "person_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/{person_id}/translations": {
-    "id": "translations"
+    "deprecated": false,
+    "id": "translations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "person_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/person/{person_id}/tv_credits": {
-    "id": "person-tv-credits"
+    "deprecated": false,
+    "id": "person-tv-credits",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "person_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/review/{review_id}": {
-    "id": "review-details"
+    "deprecated": false,
+    "id": "review-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "review_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/search/collection": {
-    "id": "search-collection"
+    "deprecated": false,
+    "id": "search-collection",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_adult",
+        "required": false,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/search/company": {
-    "id": "search-company"
+    "deprecated": false,
+    "id": "search-company",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/search/keyword": {
-    "id": "search-keyword"
+    "deprecated": false,
+    "id": "search-keyword",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/search/movie": {
+    "deprecated": false,
     "id": "search-movie",
     "parameters": [
       {
@@ -303,6 +2971,7 @@
       {
         "in": "query",
         "name": "include_adult",
+        "required": false,
         "schema": {
           "default": false,
           "type": "boolean"
@@ -311,6 +2980,7 @@
       {
         "in": "query",
         "name": "language",
+        "required": false,
         "schema": {
           "default": "en-US",
           "type": "string"
@@ -319,6 +2989,7 @@
       {
         "in": "query",
         "name": "primary_release_year",
+        "required": false,
         "schema": {
           "type": "string"
         }
@@ -326,6 +2997,7 @@
       {
         "in": "query",
         "name": "page",
+        "required": false,
         "schema": {
           "default": 1,
           "format": "int32",
@@ -335,6 +3007,7 @@
       {
         "in": "query",
         "name": "region",
+        "required": false,
         "schema": {
           "type": "string"
         }
@@ -342,205 +3015,2115 @@
       {
         "in": "query",
         "name": "year",
+        "required": false,
         "schema": {
           "type": "string"
         }
       }
-    ]
+    ],
+    "result": "object"
   },
   "GET /3/search/multi": {
-    "id": "search-multi"
+    "deprecated": false,
+    "id": "search-multi",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_adult",
+        "required": false,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/search/person": {
-    "id": "search-person"
+    "deprecated": false,
+    "id": "search-person",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_adult",
+        "required": false,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/search/tv": {
-    "id": "search-tv"
+    "deprecated": false,
+    "id": "search-tv",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "query",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "first_air_date_year",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_adult",
+        "required": false,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "year",
+        "required": false,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/trending/all/{time_window}": {
-    "id": "trending-all"
+    "deprecated": false,
+    "id": "trending-all",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "time_window",
+        "required": true,
+        "schema": {
+          "default": "day",
+          "enum": [
+            "day",
+            "week"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/trending/movie/{time_window}": {
-    "id": "trending-movies"
+    "deprecated": false,
+    "id": "trending-movies",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "time_window",
+        "required": true,
+        "schema": {
+          "default": "day",
+          "enum": [
+            "day",
+            "week"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/trending/person/{time_window}": {
-    "id": "trending-people"
+    "deprecated": false,
+    "id": "trending-people",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "time_window",
+        "required": true,
+        "schema": {
+          "default": "day",
+          "enum": [
+            "day",
+            "week"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/trending/tv/{time_window}": {
-    "id": "trending-tv"
+    "deprecated": false,
+    "id": "trending-tv",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "time_window",
+        "required": true,
+        "schema": {
+          "default": "day",
+          "enum": [
+            "day",
+            "week"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/airing_today": {
-    "id": "tv-series-airing-today-list"
+    "deprecated": false,
+    "id": "tv-series-airing-today-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "timezone",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/changes": {
-    "id": "changes-tv-list"
+    "deprecated": false,
+    "id": "changes-tv-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "end_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "start_date",
+        "required": false,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/episode/{episode_id}/changes": {
-    "id": "tv-episode-changes-by-id"
+    "deprecated": false,
+    "id": "tv-episode-changes-by-id",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "episode_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/episode_group/{tv_episode_group_id}": {
-    "id": "tv-episode-group-details"
+    "deprecated": false,
+    "id": "tv-episode-group-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "tv_episode_group_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/latest": {
-    "id": "tv-series-latest-id"
+    "deprecated": false,
+    "id": "tv-series-latest-id",
+    "parameters": [],
+    "result": "object"
   },
   "GET /3/tv/on_the_air": {
-    "id": "tv-series-on-the-air-list"
+    "deprecated": false,
+    "id": "tv-series-on-the-air-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "timezone",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/popular": {
-    "id": "tv-series-popular-list"
+    "deprecated": false,
+    "id": "tv-series-popular-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/season/{season_id}/changes": {
-    "id": "tv-season-changes-by-id"
+    "deprecated": false,
+    "id": "tv-season-changes-by-id",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "end_date",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "start_date",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/top_rated": {
-    "id": "tv-series-top-rated-list"
+    "deprecated": false,
+    "id": "tv-series-top-rated-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}": {
-    "id": "tv-series-details"
+    "deprecated": false,
+    "id": "tv-series-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "append_to_response",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/account_states": {
-    "id": "tv-series-account-states"
+    "deprecated": false,
+    "id": "tv-series-account-states",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/aggregate_credits": {
-    "id": "tv-series-aggregate-credits"
+    "deprecated": false,
+    "id": "tv-series-aggregate-credits",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/alternative_titles": {
-    "id": "tv-series-alternative-titles"
+    "deprecated": false,
+    "id": "tv-series-alternative-titles",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/changes": {
-    "id": "tv-series-changes"
+    "deprecated": false,
+    "id": "tv-series-changes",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "end_date",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "start_date",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/content_ratings": {
-    "id": "tv-series-content-ratings"
+    "deprecated": false,
+    "id": "tv-series-content-ratings",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/credits": {
-    "id": "tv-series-credits"
+    "deprecated": false,
+    "id": "tv-series-credits",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/episode_groups": {
-    "id": "tv-series-episode-groups"
+    "deprecated": false,
+    "id": "tv-series-episode-groups",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/external_ids": {
-    "id": "tv-series-external-ids"
+    "deprecated": false,
+    "id": "tv-series-external-ids",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/images": {
-    "id": "tv-series-images"
+    "deprecated": false,
+    "id": "tv-series-images",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_image_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/keywords": {
-    "id": "tv-series-keywords"
+    "deprecated": false,
+    "id": "tv-series-keywords",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/lists": {
-    "id": "lists-copy"
+    "deprecated": false,
+    "id": "lists-copy",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/recommendations": {
-    "id": "tv-series-recommendations"
+    "deprecated": false,
+    "id": "tv-series-recommendations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/reviews": {
-    "id": "tv-series-reviews"
+    "deprecated": false,
+    "id": "tv-series-reviews",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/screened_theatrically": {
-    "id": "tv-series-screened-theatrically"
+    "deprecated": false,
+    "id": "tv-series-screened-theatrically",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}": {
-    "id": "tv-season-details"
+    "deprecated": false,
+    "id": "tv-season-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "append_to_response",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/account_states": {
-    "id": "tv-season-account-states"
+    "deprecated": false,
+    "id": "tv-season-account-states",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/aggregate_credits": {
-    "id": "tv-season-aggregate-credits"
+    "deprecated": false,
+    "id": "tv-season-aggregate-credits",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/credits": {
-    "id": "tv-season-credits"
+    "deprecated": false,
+    "id": "tv-season-credits",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/episode/{episode_number}": {
-    "id": "tv-episode-details"
+    "deprecated": false,
+    "id": "tv-episode-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "episode_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "append_to_response",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/episode/{episode_number}/account_states": {
-    "id": "tv-episode-account-states"
+    "deprecated": false,
+    "id": "tv-episode-account-states",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "episode_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/episode/{episode_number}/credits": {
-    "id": "tv-episode-credits"
+    "deprecated": false,
+    "id": "tv-episode-credits",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "episode_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/episode/{episode_number}/external_ids": {
-    "id": "tv-episode-external-ids"
+    "deprecated": false,
+    "id": "tv-episode-external-ids",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "episode_number",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/episode/{episode_number}/images": {
-    "id": "tv-episode-images"
+    "deprecated": false,
+    "id": "tv-episode-images",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_image_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "episode_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/episode/{episode_number}/translations": {
-    "id": "tv-episode-translations"
+    "deprecated": false,
+    "id": "tv-episode-translations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "episode_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/episode/{episode_number}/videos": {
-    "id": "tv-episode-videos"
+    "deprecated": false,
+    "id": "tv-episode-videos",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_video_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "episode_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/external_ids": {
-    "id": "tv-season-external-ids"
+    "deprecated": false,
+    "id": "tv-season-external-ids",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/images": {
-    "id": "tv-season-images"
+    "deprecated": false,
+    "id": "tv-season-images",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_image_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/translations": {
-    "id": "tv-season-translations"
+    "deprecated": false,
+    "id": "tv-season-translations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/videos": {
-    "id": "tv-season-videos"
+    "deprecated": false,
+    "id": "tv-season-videos",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_video_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/season/{season_number}/watch/providers": {
-    "id": "tv-season-watch-providers"
+    "deprecated": false,
+    "id": "tv-season-watch-providers",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/similar": {
-    "id": "tv-series-similar"
+    "deprecated": false,
+    "id": "tv-series-similar",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/translations": {
-    "id": "tv-series-translations"
+    "deprecated": false,
+    "id": "tv-series-translations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/videos": {
-    "id": "tv-series-videos"
+    "deprecated": false,
+    "id": "tv-series-videos",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "include_video_language",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/tv/{series_id}/watch/providers": {
-    "id": "tv-series-watch-providers"
+    "deprecated": false,
+    "id": "tv-series-watch-providers",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/watch/providers/movie": {
-    "id": "watch-providers-movie-list"
+    "deprecated": false,
+    "id": "watch-providers-movie-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "watch_region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/watch/providers/regions": {
-    "id": "watch-providers-available-regions"
+    "deprecated": false,
+    "id": "watch-providers-available-regions",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /3/watch/providers/tv": {
-    "id": "watch-provider-tv-list"
+    "deprecated": false,
+    "id": "watch-provider-tv-list",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "watch_region",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/account/{account_object_id}/lists": {
-    "id": "account-lists"
+    "deprecated": false,
+    "id": "account-lists",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_object_id",
+        "required": true,
+        "schema": {
+          "default": "<<account_object_id>>",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/account/{account_object_id}/movie/favorites": {
-    "id": "account-favorite-movies"
+    "deprecated": false,
+    "id": "account-favorite-movies",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_object_id",
+        "required": true,
+        "schema": {
+          "default": "<<account_object_id>>",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/account/{account_object_id}/movie/rated": {
-    "id": "account-rated-movies"
+    "deprecated": false,
+    "id": "account-rated-movies",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_object_id",
+        "required": true,
+        "schema": {
+          "default": "<<account_object_id>>",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/account/{account_object_id}/movie/recommendations": {
-    "id": "account-movie-recommendations"
+    "deprecated": false,
+    "id": "account-movie-recommendations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_object_id",
+        "required": true,
+        "schema": {
+          "default": "<<account_object_id>>",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/account/{account_object_id}/movie/watchlist": {
-    "id": "account-movie-watchlist"
+    "deprecated": false,
+    "id": "account-movie-watchlist",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_object_id",
+        "required": true,
+        "schema": {
+          "default": "<<account_object_id>>",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/account/{account_object_id}/tv/favorites": {
-    "id": "account-favorite-tv"
+    "deprecated": false,
+    "id": "account-favorite-tv",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_object_id",
+        "required": true,
+        "schema": {
+          "default": "<<account_object_id>>",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/account/{account_object_id}/tv/rated": {
-    "id": "account-rated-tv"
+    "deprecated": false,
+    "id": "account-rated-tv",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_object_id",
+        "required": true,
+        "schema": {
+          "default": "<<account_object_id>>",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/account/{account_object_id}/tv/recommendations": {
-    "id": "account-tv-recommendations"
+    "deprecated": false,
+    "id": "account-tv-recommendations",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_object_id",
+        "required": true,
+        "schema": {
+          "default": "<<account_object_id>>",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/account/{account_object_id}/tv/watchlist": {
-    "id": "account-tv-watchlist"
+    "deprecated": false,
+    "id": "account-tv-watchlist",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_object_id",
+        "required": true,
+        "schema": {
+          "default": "<<account_object_id>>",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sort_by",
+        "required": false,
+        "schema": {
+          "default": "created_at.asc",
+          "enum": [
+            "created_at.asc",
+            "created_at.desc"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/list/{list_id}": {
-    "id": "list-details"
+    "deprecated": false,
+    "id": "list-details",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "language",
+        "required": false,
+        "schema": {
+          "default": "en-US",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "page",
+        "required": false,
+        "schema": {
+          "default": 1,
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "GET /4/list/{list_id}/clear": {
+    "deprecated": false,
     "id": "list-clear",
     "parameters": [
       {
@@ -552,10 +5135,46 @@
           "type": "integer"
         }
       }
-    ]
+    ],
+    "result": "object"
   },
   "GET /4/list/{list_id}/item_status": {
-    "id": "list-item-status"
+    "deprecated": false,
+    "id": "list-item-status",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "media_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "media_type",
+        "required": true,
+        "schema": {
+          "enum": [
+            "",
+            "movie",
+            "tv"
+          ],
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "POST /": {
     "excluded": "Documentation placeholder without responses",
@@ -567,6 +5186,7 @@
       "media_id",
       "media_type"
     ],
+    "deprecated": false,
     "id": "account-add-favorite",
     "parameters": [
       {
@@ -582,61 +5202,409 @@
       {
         "in": "query",
         "name": "session_id",
+        "required": false,
         "schema": {
           "type": "string"
         }
       }
-    ]
+    ],
+    "result": "object"
   },
   "POST /3/account/{account_id}/watchlist": {
-    "id": "account-add-to-watchlist"
+    "body_fields": [
+      "media_id",
+      "media_type",
+      "watchlist"
+    ],
+    "deprecated": false,
+    "id": "account-add-to-watchlist",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "account_id",
+        "required": true,
+        "schema": {
+          "default": null,
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "POST /3/authentication/session/convert/4": {
-    "id": "authentication-create-session-from-v4-token"
+    "body_fields": [
+      "access_token"
+    ],
+    "deprecated": false,
+    "id": "authentication-create-session-from-v4-token",
+    "parameters": [],
+    "result": "object"
   },
   "POST /3/authentication/session/new": {
-    "id": "authentication-create-session"
+    "body_fields": [
+      "request_token"
+    ],
+    "deprecated": false,
+    "id": "authentication-create-session",
+    "parameters": [],
+    "result": "object"
   },
   "POST /3/authentication/token/validate_with_login": {
-    "id": "authentication-create-session-from-login"
+    "body_fields": [
+      "password",
+      "request_token",
+      "username"
+    ],
+    "deprecated": false,
+    "id": "authentication-create-session-from-login",
+    "parameters": [],
+    "result": "object"
   },
   "POST /3/list": {
-    "id": "list-create"
+    "body_fields": [
+      "description",
+      "language",
+      "name"
+    ],
+    "deprecated": false,
+    "id": "list-create",
+    "parameters": [
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "POST /3/list/{list_id}/add_item": {
-    "id": "list-add-movie"
+    "body_fields": [
+      "media_id"
+    ],
+    "deprecated": false,
+    "id": "list-add-movie",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "POST /3/list/{list_id}/clear": {
-    "id": "list-clear"
+    "deprecated": false,
+    "id": "list-clear",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "confirm",
+        "required": true,
+        "schema": {
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    ],
+    "result": "object"
   },
   "POST /3/list/{list_id}/remove_item": {
-    "id": "list-remove-movie"
+    "body_fields": [
+      "media_id"
+    ],
+    "deprecated": false,
+    "id": "list-remove-movie",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "POST /3/movie/{movie_id}/rating": {
-    "id": "movie-add-rating"
+    "body_fields": [
+      "value"
+    ],
+    "deprecated": false,
+    "id": "movie-add-rating",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "movie_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Content-Type",
+        "required": true,
+        "schema": {
+          "default": "application/json;charset=utf-8",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "POST /3/tv/{series_id}/rating": {
-    "id": "tv-series-add-rating"
+    "body_fields": [
+      "value"
+    ],
+    "deprecated": false,
+    "id": "tv-series-add-rating",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Content-Type",
+        "required": true,
+        "schema": {
+          "default": "application/json;charset=utf-8",
+          "type": "string"
+        }
+      }
+    ],
+    "result": "object"
   },
   "POST /3/tv/{series_id}/season/{season_number}/episode/{episode_number}/rating": {
-    "id": "tv-episode-add-rating"
+    "body_fields": [
+      "value"
+    ],
+    "deprecated": false,
+    "id": "tv-episode-add-rating",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "series_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "guest_session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "session_id",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Content-Type",
+        "required": true,
+        "schema": {
+          "default": "application/json;charset=utf-8",
+          "type": "string"
+        }
+      },
+      {
+        "in": "path",
+        "name": "season_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "episode_number",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "POST /4/auth/access_token": {
-    "id": "auth-create-access-token"
+    "body_fields": [
+      "request_token"
+    ],
+    "deprecated": false,
+    "id": "auth-create-access-token",
+    "parameters": [],
+    "result": "object"
   },
   "POST /4/auth/request_token": {
-    "id": "auth-create-request-token"
+    "body_fields": [
+      "redirect_to"
+    ],
+    "deprecated": false,
+    "id": "auth-create-request-token",
+    "parameters": [],
+    "result": "object"
   },
   "POST /4/list": {
-    "id": "list-create"
+    "body_fields": [
+      "description",
+      "iso_3166_1",
+      "iso_639_1",
+      "name",
+      "public"
+    ],
+    "deprecated": false,
+    "id": "list-create",
+    "parameters": [],
+    "result": "object"
   },
   "POST /4/list/{list_id}/items": {
-    "id": "list-add-items"
+    "body_fields": [
+      "items"
+    ],
+    "deprecated": false,
+    "id": "list-add-items",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "PUT /4/list/{list_id}": {
-    "id": "list-update"
+    "body_fields": [
+      "description",
+      "name",
+      "public",
+      "sort_by"
+    ],
+    "deprecated": false,
+    "id": "list-update",
+    "parameters": [
+      {
+        "in": "path",
+        "name": "list_id",
+        "required": true,
+        "schema": {
+          "format": "int32",
+          "type": "integer"
+        }
+      }
+    ],
+    "result": "object"
   },
   "PUT /4/list/{list_id}/items": {
-    "id": "list-update-items"
+    "body_fields": [
+      "items"
+    ],
+    "deprecated": false,
+    "id": "list-update-items",
+    "parameters": [],
+    "result": "object"
   }
 }
