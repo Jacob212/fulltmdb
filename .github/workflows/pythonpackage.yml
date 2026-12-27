@@ -10,37 +10,7 @@ permissions:
 jobs:
   offline:
     if: github.event.action != 'labeled' || github.event.label.name == 'live-test'
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ["3.11", "3.12", "3.13", "3.14"]
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: ${{ matrix.python }}
-      - uses: astral-sh/setup-uv@v7
-        with:
-          version: "0.13.9"
-      - run: uv sync --locked
-      - run: uv run --locked python -m tools.codegen check
-      - run: uv run --locked ruff check tools tests fulltmdb/cli.py fulltmdb/base.py fulltmdb/_*.py --ignore F401,F403
-      - run: uv run --locked ruff check fulltmdb/v3 fulltmdb/v4 --select F821,E9
-      - run: uv run --locked ty check
-      - run: uv run --locked python -m pytest
-      - name: Exercise oldest supported HTTPX
-        if: matrix.python == '3.11'
-        run: uv run --locked --with httpx==0.27.0 python -m pytest
-      - run: uv build --no-sources
-      - name: Check wheel outside the checkout
-        run: |
-          uv venv "$RUNNER_TEMP/wheel"
-          uv pip install --python "$RUNNER_TEMP/wheel/bin/python" dist/*.whl
-          uv pip check --python "$RUNNER_TEMP/wheel/bin/python"
-          cd "$RUNNER_TEMP"
-          wheel/bin/fulltmdb auth --help
-          wheel/bin/fulltmdb auth login --help
-          wheel/bin/python -I -c "from fulltmdb import AsyncTMDB, TMDB, Setup, movies, Movies"
+    uses: ./.github/workflows/offline.yml
 
   live-tests:
     needs: offline

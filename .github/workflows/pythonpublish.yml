@@ -1,24 +1,52 @@
-name: Upload Python Package
-
+name: Publish Python package
 on:
   release:
-    types: [created]
+    types: [published]
+  workflow_dispatch: {} # Dry run only
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  checks:
+    uses: ./.github/workflows/offline.yml
+
+  publish:
+    needs: checks
+    if: github.event_name == 'release' && needs.checks.outputs.artifact != '' && github.repository == 'Jacob212/fulltmdb'
     runs-on: ubuntu-latest
+    environment: ${{ github.event.release.prerelease && 'testpypi' || 'pypi' }}
+    permissions:
+      id-token: write
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          python-version: "3.12"
-      - uses: astral-sh/setup-uv@v7
+          artifact-ids: ${{ needs.checks.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
-          version: "0.13.9"
-      - run: uv lock --check
-      - run: uv build --no-sources
-      - name: Upload release distributions
+          repository-url: ${{ github.event.release.prerelease && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+          attestations: true
+
+  attach:
+    needs: [checks, publish]
+    if: github.event_name == 'release' && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.checks.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+      - name: Attach published distributions to the existing release
         env:
-          UV_PUBLISH_USERNAME: ${{ secrets.PYPI_USERNAME }}
-          UV_PUBLISH_PASSWORD: ${{ secrets.PYPI_PASSWORD }}
-        run: uv publish
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY"

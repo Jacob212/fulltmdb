@@ -134,6 +134,8 @@ The weekly update workflow compares TMDB documents with pinned snapshots and
 proposes compatible changes for review after merge. See the [maintainer guide](docs/maintenance.md)
 for the offline generation process, manual overrides and outstanding route verification.
 
+See the [release guide](docs/releasing.md) for dry runs, Trusted Publishing and release approvals.
+
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 Follow [TMDB attribution requirements](https://developer.themoviedb.org/docs/faq)
 and credit JustWatch when displaying watch-provider data.

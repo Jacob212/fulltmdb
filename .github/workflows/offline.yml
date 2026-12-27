@@ -1,0 +1,81 @@
+name: Offline checks
+on:
+  workflow_call:
+    outputs:
+      artifact:
+        value: ${{ jobs.build.outputs.artifact }}
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.9"
+      - name: Validate release tag, commit and destination
+        if: github.event_name == 'release'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python -m tools.check_release
+      - run: uv lock --check
+      - run: uv build --no-sources
+      - run: uvx --from twine==6.2.0 twine check --strict dist/*
+      - id: upload
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: distributions-${{ github.run_attempt }}
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.9"
+      - run: uv sync --locked
+      - run: uv run --locked python -m tools.codegen check
+      - run: uv run --locked ruff check tools tests fulltmdb/cli.py fulltmdb/base.py fulltmdb/_*.py --ignore F401,F403
+      - run: uv run --locked ruff check fulltmdb/v3 fulltmdb/v4 --select F821,E9
+      - run: uv run --locked ty check
+      - run: uv run --locked python -m pytest
+      - name: Exercise oldest supported HTTPX
+        if: matrix.python == '3.11'
+        run: uv run --locked --with httpx==0.27.0 python -m pytest
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+      - name: Check wheel outside the checkout
+        run: |
+          uv venv "$RUNNER_TEMP/wheel"
+          uv pip install --python "$RUNNER_TEMP/wheel/bin/python" dist/*.whl
+          uv pip check --python "$RUNNER_TEMP/wheel/bin/python"
+          cd "$RUNNER_TEMP"
+          wheel/bin/fulltmdb auth --help
+          wheel/bin/fulltmdb auth login --help
+          wheel/bin/python -I -c "from fulltmdb import AsyncTMDB, TMDB, Setup, movies, Movies"
