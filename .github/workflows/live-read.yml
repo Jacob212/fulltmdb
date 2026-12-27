@@ -15,7 +15,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
-        contains(github.event.pull_request.labels.*.name, 'live-test'))
+        contains(github.event.pull_request.labels.*.name, 'live-test')))
     environment: tmdb-testing
     runs-on: ubuntu-latest
     timeout-minutes: 6
