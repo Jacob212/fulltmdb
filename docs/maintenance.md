@@ -98,13 +98,15 @@ owner pushes or remove it to stop future requests. Cancel any pending runs
 separately. GitHub evaluates labels from the triggering event.
 
 Once the workflow is on the default branch, the owner can also start a manual
-run on a trusted ref from **Actions → Build → Run workflow**.
+run on a trusted ref from **Actions → TMDB read-only verification**.
 The same environment approval applies. No branch allowlist is needed.
 
 In the `tmdb-testing` environment, configure `TMDB_READ_ACCESS_TOKEN` with
-the API Read Access Token alone. The protected job checks for a nonempty
-secret before checkout without printing it. Only the HTTP test steps receive
-the token value. A missing token or rejected request fails
+the API Read Access Token alone. The Build workflow must explicitly pass
+each secret by name to the reusable workflow even when it exists only in the
+environment. Keep the matching declarations under `on.workflow_call.secrets`
+and the environment on the called job. See [GitHub's guidance](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows).
+The approved job checks availability before checkout without logging values. A missing token or rejected request fails
 the run. The optional `SESSION_ID` secret enables an additional comparison
 between the legacy and current v3 account routes. If set, `ACCOUNT_ID` must
 match that session. Use a dedicated test account. Never paste credentials in

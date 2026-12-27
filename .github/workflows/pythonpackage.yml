@@ -1,6 +1,5 @@
 name: Build
 on:
-  workflow_dispatch:
   pull_request:
     types: [opened, reopened, synchronize, labeled]
   push:
@@ -44,59 +43,15 @@ jobs:
   live-tests:
     needs: offline
     if: >-
+      github.event_name == 'pull_request' &&
       github.repository == 'Jacob212/fulltmdb' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
       github.actor == github.repository_owner &&
       github.triggering_actor == github.repository_owner &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        contains(github.event.pull_request.labels.*.name, 'live-test')))
-    environment: tmdb-testing
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
-    steps:
-      - name: Check environment credential availability
-        env:
-          HAS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN != '' }}
-          HAS_VARIABLE: ${{ vars.TMDB_READ_ACCESS_TOKEN != '' }}
-        run: |
-          if [ "$HAS_TOKEN" != "true" ]; then
-            if [ "$HAS_VARIABLE" = "true" ]; then
-              echo "::error::Only a configuration variable is visible. A secret is required."
-            else
-              echo "::error::The approved job received an empty or missing TMDB_READ_ACCESS_TOKEN secret."
-            fi
-            exit 1
-          fi
-          echo "TMDB read credential is available to the approved job."
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.14'
-      - uses: astral-sh/setup-uv@v7
-        with:
-          version: "0.13.9"
-      - name: Build and install the release candidate locally
-        run: |
-          uv lock --check
-          uv build --no-sources
-          uv venv
-          uv pip install dist/*.whl
-          uv pip check
-      - name: Check public reads from the installed wheel
-        env:
-          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
-        run: |
-          if [ -z "$TMDB_READ_ACCESS_TOKEN" ]; then
-            echo "::error::Credential was available at preflight but absent in the test step."
-            exit 1
-          fi
-          .venv/bin/python -I tools/live_read.py
-      - name: Check v3 account routes if configured
-        env:
-          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
-          SESSION_ID: ${{ secrets.SESSION_ID }}
-          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
-        run: .venv/bin/python -I tools/live_read.py --account
+      contains(github.event.pull_request.labels.*.name, 'live-test')
+    uses: ./.github/workflows/live-read.yml
+    # A reusable job must receive even environment-only secrets by name.
+    secrets:
+      TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
+      SESSION_ID: ${{ secrets.SESSION_ID }}
+      ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
