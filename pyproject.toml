@@ -11,6 +11,9 @@ authors = [{name = "Jacob Hale", email = "jacobhale.hale@gmail.com"}]
 requires-python = ">=3.11"
 dependencies = ["httpx>=0.27,<1", "requests>=2.32,<3"]
 
+[project.scripts]
+fulltmdb = "fulltmdb.cli:main"
+
 [project.urls]
 Repository = "https://github.com/Jacob212/fulltmdb"
 

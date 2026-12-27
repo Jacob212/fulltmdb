@@ -13,6 +13,27 @@ This is a development preview for Python 3.11+. From this checkout, run
 Set `TMDB_READ_ACCESS_TOKEN` to your application read token from
 [TMDB settings](https://www.themoviedb.org/settings/api).
 
+## Browser login
+
+Run `uv run fulltmdb auth login` to open TMDB in your browser. The CLI uses
+`TMDB_READ_ACCESS_TOKEN` or prompts privately for the application token.
+Approve access on TMDB, then return to the terminal and press Enter.
+
+```sh
+uv run fulltmdb auth status
+uv run fulltmdb auth logout
+```
+
+For a fresh v3 session ID to copy into a GitHub Actions environment secret,
+run this in a private terminal instead of the saved login flow.
+
+```sh
+uv run fulltmdb auth login --no-store --show-session
+```
+
+This prints the session ID once and skips local storage. Protect it like a
+password. See [session storage and revocation](docs/migration.md#cli-sessions).
+
 ## Quick start
 
 ```python
