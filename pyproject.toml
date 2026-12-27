@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fulltmdb"
+version = "0.4.0.dev0"
+description = "Python client for The Movie Database API v3 and v4"
+readme = "README.md"
+authors = [{name = "Jacob Hale", email = "jacobhale.hale@gmail.com"}]
+requires-python = ">=3.11"
+dependencies = ["httpx>=0.27,<1", "requests>=2.32,<3", "requests-cache>=1.2,<2"]
+
+[project.urls]
+Repository = "https://github.com/Jacob212/fulltmdb"
+
+[project.optional-dependencies]
+dev = ["build>=1", "pytest>=8", "pytest-socket>=0.7", "jinja2==3.1.6", "ruff==0.17.8", "mypy>=1.13"]
+
+[tool.setuptools.packages.find]
+include = ["fulltmdb*"]
+
+[tool.setuptools.package-data]
+fulltmdb = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--disable-socket --allow-unix-socket"
