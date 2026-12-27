@@ -1,19 +1,36 @@
-"""Shared transport rules for the generated pilot. No caching or retries."""
+"""Shared runtime for generated clients."""
 
+import asyncio
+import math
+import random
+import time
+from dataclasses import dataclass
+from datetime import UTC
+from email.utils import parsedate_to_datetime
 from typing import Any, Self
 
 import httpx
 
-
-class TMDBError(Exception):
-    def __init__(self, message: str, status_code: int | None = None):
-        super().__init__(message)
-        self.status_code = status_code
+from ._cache import ReadCache
+from ._errors import (
+    AuthenticationError,
+    RateLimitError,
+    RequestTimeout,
+    ResponseError,
+    TransportError,
+)
+from ._transport import AsyncSessionTransport, SessionTransport
 
 
 def require_token(value: str | None, name: str) -> str:
-    if not value or not value.strip():
-        raise ValueError(f"{name} is required")
+    if (
+        not isinstance(value, str)
+        or not value
+        or not value.isascii()
+        or not value.isprintable()
+        or " " in value
+    ):
+        raise AuthenticationError(f"A valid {name} is required")
     return value
 
 
@@ -22,50 +39,176 @@ def check_ids(*values: int) -> None:
         raise ValueError("Expected positive integer IDs")
 
 
+def retry_after(response: httpx.Response) -> float | None:
+    header = response.headers.get("retry-after", "").strip()
+    if not header:
+        return None
+    try:
+        if header.isdigit():
+            return float(header)
+        when = parsedate_to_datetime(header)
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=UTC)
+        return max(0.0, when.timestamp() - time.time())
+    except (ValueError, TypeError, OverflowError, OSError):
+        return None
+
+
 def decode(response: httpx.Response) -> dict[str, Any]:
     status = response.status_code
-    if not response.is_success:
-        raise TMDBError(f"TMDB returned HTTP {status}", status)
     if status == 204:
         return {}
     try:
         result = response.json()
     except ValueError:
-        raise TMDBError("Invalid TMDB JSON", status) from None
-    if not isinstance(result, dict) or result.get("success") is False:
-        raise TMDBError("Unexpected or unsuccessful TMDB response", status)
-    return result
+        result = None
+    if (
+        isinstance(result, dict)
+        and response.is_success
+        and result.get("success") is not False
+    ):
+        return result
+    code = result.get("status_code") if isinstance(result, dict) else None
+    error = {
+        401: AuthenticationError,
+        403: AuthenticationError,
+        429: RateLimitError,
+    }.get(status, ResponseError)
+    raise error(
+        f"TMDB request failed or returned invalid data (HTTP {status})",
+        status,
+        tmdb_code=code if type(code) is int else None,
+        retry_after=retry_after(response),
+    )
+
+
+@dataclass
+class Call:
+    request: httpx.Request
+    safe: bool
+    cache_key: str | None
+
+    def delay(
+        self, attempt: int, retries: int, response: httpx.Response | None
+    ) -> float | None:
+        if not self.safe or attempt >= retries:
+            return None
+        if response is not None:
+            if response.status_code not in (429, 502, 503, 504):
+                return None
+            wait = retry_after(response)
+            if wait is not None:
+                # Surface long server waits instead of retrying too early.
+                return wait if wait <= 30 else None
+        return random.uniform(0.1, 0.3) * 2**attempt
 
 
 class BaseRuntime:
-    def __init__(self, access_token: str, user_token: str | None):
+    _http: httpx.Client | httpx.AsyncClient
+
+    def __init__(
+        self,
+        access_token: str,
+        user_token: str | None,
+        session_id: str | None,
+        cache: bool,
+        cache_ttl: float,
+        cache_size: int,
+        max_retries: int,
+    ):
         self._app = require_token(access_token, "access_token")
         self._user = user_token
+        self._session = session_id
+        if type(max_retries) is not int or not 0 <= max_retries <= 5:
+            raise ValueError("max_retries must be between 0 and 5")
+        if (
+            not math.isfinite(cache_ttl)
+            or cache_ttl <= 0
+            or type(cache_size) is not int
+            or cache_size < 1
+        ):
+            raise ValueError("Cache TTL and capacity must be positive")
+        self._retries = max_retries
+        self._cache = ReadCache(cache_ttl, cache_size) if cache else None
         self._groups()
 
     def _groups(self) -> None:
         raise NotImplementedError
 
-    def _request(
+    def clear_cache(self) -> None:
+        if self._cache:
+            self._cache.clear()
+
+    def _prepare(
         self,
         method: str,
         path: str,
         *,
+        policy: str,
         params: dict[str, Any],
         body: dict[str, Any] | None = None,
-        user: bool = False,
-    ) -> httpx.Request:
-        token = require_token(self._user, "user_token") if user else self._app
+        disable_cache: bool = False,
+    ) -> Call:
+        token = self._app
+        query = {k: v for k, v in params.items() if v is not None}
+        # HTTPX 0.27 does not apply client timeouts to prebuilt requests.
+        extensions: dict[str, Any] = {"timeout": self._http.timeout.as_dict()}
+        if policy == "destructive":
+            token = require_token(self._user, "user_token")
+        elif policy == "session":
+            extensions["tmdb_session"] = require_token(
+                query.pop("session_id", self._session), "session_id"
+            )
+        elif policy != "public":
+            raise ValueError("Unknown authentication policy")
+        safe = (
+            policy == "public"
+            and method == "GET"
+            and body is None
+            and not (
+                {
+                    "session_id",
+                    "guest_session_id",
+                    "append_to_response",
+                    "access_token",
+                    "api_key",
+                }
+                & query.keys()
+            )
+        )
         headers = {"Authorization": f"Bearer {token}"}
-        if user:
+        if not safe or disable_cache:
             headers["Cache-Control"] = "no-store"
-        return httpx.Request(
+        request = httpx.Request(
             method,
             "https://api.themoviedb.org" + path,
             headers=headers,
-            params={k: v for k, v in params.items() if v is not None},
+            params=dict(sorted(query.items())),
             json=body,
+            extensions=extensions,
         )
+        key = str(request.url) if safe and self._cache and not disable_cache else None
+        return Call(request, safe, key)
+
+    def _cached(self, call: Call) -> dict[str, Any] | None:
+        if self._cache and call.cache_key:
+            return self._cache.get(call.cache_key)
+        return None
+
+    def _finish(self, call: Call, response: httpx.Response) -> dict[str, Any]:
+        result = decode(response)
+        directives = response.headers.get("cache-control", "").lower()
+        if (
+            self._cache
+            and call.cache_key
+            and response.status_code == 200
+            and not any(
+                word in directives
+                for word in ("private", "no-cache", "no-store", "max-age=0")
+            )
+        ):
+            self._cache.put(call.cache_key, result)
+        return result
 
 
 class SyncRuntime(BaseRuntime):
@@ -74,22 +217,60 @@ class SyncRuntime(BaseRuntime):
         access_token: str,
         *,
         user_token: str | None = None,
-        timeout: float = 15,
+        session_id: str | None = None,
+        timeout: float | httpx.Timeout = 15,
+        cache: bool = False,
+        cache_ttl: float = 3600,
+        cache_size: int = 128,
+        max_retries: int = 2,
         transport: httpx.BaseTransport | None = None,
     ):
-        super().__init__(access_token, user_token)
-        self._http = httpx.Client(timeout=timeout, transport=transport)
+        super().__init__(
+            access_token,
+            user_token,
+            session_id,
+            cache,
+            cache_ttl,
+            cache_size,
+            max_retries,
+        )
+        self._http = httpx.Client(
+            timeout=timeout,
+            transport=SessionTransport(transport or httpx.HTTPTransport()),
+        )
 
     def _send(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
-        try:
-            return decode(self._http.send(self._request(method, path, **kwargs)))
-        except httpx.RequestError:
-            raise TMDBError("TMDB request failed") from None
+        if self._http.is_closed:
+            raise RuntimeError("TMDB client is closed")
+        call = self._prepare(method, path, **kwargs)
+        cached = self._cached(call)
+        if cached is not None:
+            return cached
+        attempt = 0
+        while True:
+            try:
+                response = self._http.send(call.request)
+            except httpx.RequestError as exc:
+                delay = call.delay(attempt, self._retries, None)
+                if delay is None:
+                    error = (
+                        RequestTimeout
+                        if isinstance(exc, httpx.TimeoutException)
+                        else TransportError
+                    )
+                    raise error("TMDB request failed") from None
+            else:
+                delay = call.delay(attempt, self._retries, response)
+                if delay is None:
+                    return self._finish(call, response)
+            attempt += 1
+            time.sleep(delay)
 
     def __enter__(self) -> Self:
         return self
 
     def close(self) -> None:
+        self.clear_cache()
         self._http.close()
 
     def __exit__(self, *args: object) -> None:
@@ -102,22 +283,60 @@ class AsyncRuntime(BaseRuntime):
         access_token: str,
         *,
         user_token: str | None = None,
-        timeout: float = 15,
+        session_id: str | None = None,
+        timeout: float | httpx.Timeout = 15,
+        cache: bool = False,
+        cache_ttl: float = 3600,
+        cache_size: int = 128,
+        max_retries: int = 2,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
-        super().__init__(access_token, user_token)
-        self._http = httpx.AsyncClient(timeout=timeout, transport=transport)
+        super().__init__(
+            access_token,
+            user_token,
+            session_id,
+            cache,
+            cache_ttl,
+            cache_size,
+            max_retries,
+        )
+        self._http = httpx.AsyncClient(
+            timeout=timeout,
+            transport=AsyncSessionTransport(transport or httpx.AsyncHTTPTransport()),
+        )
 
     async def _send(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
-        try:
-            return decode(await self._http.send(self._request(method, path, **kwargs)))
-        except httpx.RequestError:
-            raise TMDBError("TMDB request failed") from None
+        if self._http.is_closed:
+            raise RuntimeError("TMDB client is closed")
+        call = self._prepare(method, path, **kwargs)
+        cached = self._cached(call)
+        if cached is not None:
+            return cached
+        attempt = 0
+        while True:
+            try:
+                response = await self._http.send(call.request)
+            except httpx.RequestError as exc:
+                delay = call.delay(attempt, self._retries, None)
+                if delay is None:
+                    error = (
+                        RequestTimeout
+                        if isinstance(exc, httpx.TimeoutException)
+                        else TransportError
+                    )
+                    raise error("TMDB request failed") from None
+            else:
+                delay = call.delay(attempt, self._retries, response)
+                if delay is None:
+                    return self._finish(call, response)
+            attempt += 1
+            await asyncio.sleep(delay)
 
     async def __aenter__(self) -> Self:
         return self
 
     async def aclose(self) -> None:
+        self.clear_cache()
         await self._http.aclose()
 
     async def __aexit__(self, *args: object) -> None:

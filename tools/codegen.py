@@ -98,7 +98,11 @@ def operation(key, entry, rule):
             query.append(field)
         else:
             raise ValueError(f"Unsupported parameter {field}")
-        if param.get("required") or field == "session_id":
+        if policy == "session" and field == "session_id":
+            if kind != "str" or param.get("required"):
+                raise ValueError("Review updated session parameter")
+            continue
+        if param.get("required"):
             required.append(f"{field}: {kind}")
         else:
             optional.append(f"{field}: {kind} | None = None")
@@ -109,6 +113,12 @@ def operation(key, entry, rule):
     if policy == "session" and "session_id" not in query:
         raise ValueError("Missing session parameter")
     extra = [f"{k}: {v}" for k, v in body.items()]
+    if policy == "session":
+        required.append("session_id: str | None = None")
+    if policy == "public":
+        if verb != "GET" or body:
+            raise ValueError("Only reviewed public reads may be replayed")
+        extra.append("disable_cache: bool = False")
     if policy == "destructive":
         extra.append("confirm: Literal[True]")
     args = required + (["*"] if optional or extra else []) + extra + optional

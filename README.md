@@ -64,9 +64,51 @@ async def movie_details(movie_id):
 | `accounts.mark_as_favorite(account_id, session_id, media_type=..., media_id=..., favorite=...)` | Changes an account favorite using a v3 session and the app token |
 | `v4.lists.clear_list(list_id, confirm=True)` | **Permanently removes every item** using the separate constructor argument `user_token`. Never use for a read test. |
 
-The pilot returns dictionaries, raises `TMDBError` for failed requests and
-does not cache or retry. Avoid logging request URLs as v3 session IDs travel
-in query strings. Async methods take the same arguments and must be awaited.
+### Runtime settings
+
+Both clients accept the same options. Await the endpoint methods on `AsyncTMDB`.
+Each client owns its HTTP connection pool. Use a context manager or call
+`close()` or `await aclose()`. A supplied HTTPX transport is closed with the client.
+The built-in transport connects directly. Supply a configured transport for proxies.
+
+```python
+from fulltmdb import TMDB, RateLimitError, TMDBError
+
+with TMDB(token, cache=True, cache_ttl=600, cache_size=128,
+          timeout=15, max_retries=2) as client:
+    try:
+        first = client.movies.details(550)
+        cached = client.movies.details(550)
+        fresh = client.movies.details(550, disable_cache=True)
+        client.clear_cache()
+    except RateLimitError as exc:
+        print("Retry delay in seconds", exc.retry_after)
+    except TMDBError as exc:
+        print("HTTP and TMDB codes", exc.status_code, exc.tmdb_code)
+```
+
+- **Credentials** — Supply an app read token as `access_token`. A v3 favorite
+  write also needs `session_id`, passed to the constructor or supplied per call.
+  A per-call string takes precedence. V4 list clearing requires `user_token`
+  and never falls back to the app token. Supply already authorized credentials.
+  HTTPX's client request log omits the session ID. The wire URL still contains
+  it, so protect custom transport and proxy logs.
+- **Caching** — Off by default. When enabled, each client keeps up to 128
+  public results in memory for 3600 seconds by default. Reads return independent
+  copies. Bypass skips both lookup and storage. Appended responses, account
+  writes and list clearing always bypass caching and retries.
+- **Retries** — Public reads retry transport errors and HTTP 429, 502, 503
+  and 504 twice by default, with randomized exponential backoff. Set
+  `max_retries` from 0 to 5. Retry-After takes precedence. Delays over
+  30 seconds surface immediately as errors. The default HTTPX timeout is
+  15 seconds per phase per attempt. Pass an `httpx.Timeout` for finer control.
+- **Errors** — Catch `AuthenticationError` for missing or rejected credentials,
+  `RateLimitError` for 429, `TransportError` (including `RequestTimeout`) for
+  network failures, or `ResponseError` for other unsuccessful or malformed
+  responses. All inherit from `TMDBError`. Error metadata is optional. A
+  successful 204 returns an empty dictionary.
+
+These settings apply to the generated clients. Legacy `Setup` settings remain separate.
 
 ### Develop offline
 
