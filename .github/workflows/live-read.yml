@@ -1,0 +1,40 @@
+name: TMDB read-only verification
+on:
+  push:
+    branches: [codex/openapi-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: >-
+      github.repository == 'Jacob212/fulltmdb' &&
+      github.actor == github.repository_owner &&
+      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[live-read]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build and install the release candidate locally
+        run: |
+          python -m pip install build
+          python -m build
+          python -m pip install dist/*.whl
+          python -m pip check
+      - name: Check public reads from the installed wheel
+        env:
+          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
+        run: python -I tools/live_read.py
+      - name: Check v3 account routes if configured
+        env:
+          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
+          SESSION_ID: ${{ secrets.SESSION_ID }}
+          ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+        run: python -I tools/live_read.py --account
