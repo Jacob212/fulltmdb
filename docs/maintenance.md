@@ -84,18 +84,22 @@ matrix before merging. The workflow never merges or publishes.
 
 ## Read-only pre-release checks
 
-The separate TMDB read-only verification workflow builds a wheel locally,
-installs it and runs a fixed set of public GET requests. It never uploads a
-distribution. The job requires both the original actor and the person
-starting or rerunning it to be the owner of `Jacob212/fulltmdb`. Pushes and
-pull requests only run offline checks.
+Apply the `live-test` label to a trusted, same-repository pull request to
+request live verification. Adding the label starts the offline matrix. Once
+all four versions pass, a single Python 3.14 job waits for approval under
+the `tmdb-testing` environment's required reviewer rule. Both the original
+actor and anyone rerunning the job must be the repository owner. Forked PRs
+and pushes to master do not request live verification.
 
-Once this workflow is on the default branch, open **Actions → TMDB read-only
-verification → Run workflow** and select the trusted branch to test.
-Inspect the selected commit before approving the `tmdb-testing` deployment.
-The environment's required reviewer rule controls access to its secrets.
-No branch allowlist is needed. Rerunning an older workflow uses its original
-definition, so start a fresh manual run.
+Review the exact commit in Actions before approving the deployment. The job
+builds and installs a wheel locally and runs a fixed set of read-only requests.
+It never uploads a distribution. Keep the label for checks on subsequent
+owner pushes or remove it to stop future requests. Cancel any pending runs
+separately. GitHub evaluates labels from the triggering event.
+
+Once the workflow is on the default branch, the owner can also start a manual
+run on a trusted ref from **Actions → TMDB read-only verification**.
+The same environment approval applies. No branch allowlist is needed.
 
 In the `tmdb-testing` environment, configure `TMDB_READ_ACCESS_TOKEN` with
 the API Read Access Token alone. A missing token or rejected request fails

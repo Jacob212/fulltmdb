@@ -1,5 +1,6 @@
 name: TMDB read-only verification
 on:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -10,7 +11,11 @@ jobs:
     if: >-
       github.repository == 'Jacob212/fulltmdb' &&
       github.actor == github.repository_owner &&
-      github.triggering_actor == github.repository_owner
+      github.triggering_actor == github.repository_owner &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        contains(github.event.pull_request.labels.*.name, 'live-test'))
     environment: tmdb-testing
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -20,7 +25,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
+          python-version: '3.14'
       - uses: astral-sh/setup-uv@v7
         with:
           version: "0.13.9"

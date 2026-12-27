@@ -1,6 +1,7 @@
 name: Build
 on:
   pull_request:
+    types: [opened, reopened, synchronize, labeled]
   push:
     branches: [master]
 permissions:
@@ -8,6 +9,7 @@ permissions:
 
 jobs:
   offline:
+    if: github.event.action != 'labeled' || github.event.label.name == 'live-test'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -37,3 +39,14 @@ jobs:
           uv pip check --python "$RUNNER_TEMP/wheel/bin/python"
           cd "$RUNNER_TEMP"
           wheel/bin/python -I -c "from fulltmdb import AsyncTMDB, TMDB, Setup, movies, Movies"
+
+  live-tests:
+    needs: offline
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == 'Jacob212/fulltmdb' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      contains(github.event.pull_request.labels.*.name, 'live-test')
+    uses: ./.github/workflows/live-read.yml
