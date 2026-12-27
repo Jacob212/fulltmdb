@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 from jinja2 import Environment, StrictUndefined
 
@@ -60,7 +61,7 @@ def project(files, pins=None):
                 key = f"{verb.upper()} {route}"
                 if key in result:
                     raise ValueError(f"Duplicate operation {key}")
-                entry = {"id": op["operationId"]}
+                entry: dict[str, Any] = {"id": op["operationId"]}
                 result[key] = entry
                 if (
                     version == "4"

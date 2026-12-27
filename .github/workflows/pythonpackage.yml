@@ -17,10 +17,20 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           version: "0.13.9"
-      - run: uv lock
-      - name: Inspect initial public PyPI lockfile
-        if: matrix.python == '3.12'
-        run: sed 's/^/LOCKFILE /' uv.lock
       - run: uv sync --locked
+      - run: uv run --locked python -m tools.codegen check
+      - run: uv run --locked ruff check tools tests fulltmdb/base.py fulltmdb/_*.py --ignore F401,F403
+      - run: uv run --locked ruff check fulltmdb/v3 fulltmdb/v4 --select F821,E9
+      - run: uv run --locked ty check
       - run: uv run --locked python -m pytest
+      - name: Exercise oldest supported HTTPX
+        if: matrix.python == '3.11'
+        run: uv run --locked --with httpx==0.27.0 python -m pytest
       - run: uv build --no-sources
+      - name: Check wheel outside the checkout
+        run: |
+          uv venv "$RUNNER_TEMP/wheel"
+          uv pip install --python "$RUNNER_TEMP/wheel/bin/python" dist/*.whl
+          uv pip check --python "$RUNNER_TEMP/wheel/bin/python"
+          cd "$RUNNER_TEMP"
+          wheel/bin/python -I -c "from fulltmdb import AsyncTMDB, TMDB, Setup, movies, Movies"

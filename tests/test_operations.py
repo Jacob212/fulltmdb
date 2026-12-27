@@ -45,15 +45,16 @@ def test_every_operation_on_both_clients(key):
         calls.append(request)
         return httpx.Response(200, json=[] if SNAP[key]["result"] == "array" else {})
 
-    options = {"access_token": "app", "session_id": "sid", "user_token": "user"}
-    with TMDB(**options, transport=httpx.MockTransport(handler)) as client:
+    with TMDB(
+        "app", session_id="sid", user_token="user", transport=httpx.MockTransport(handler)
+    ) as client:
         method = attrgetter(name)(client)
         kwargs = arguments(method)
         sync_result = method(**kwargs)
 
     async def run():
         async with AsyncTMDB(
-            **options, transport=httpx.MockTransport(handler)
+            "app", session_id="sid", user_token="user", transport=httpx.MockTransport(handler)
         ) as client:
             other = attrgetter(name)(client)
             assert inspect.signature(other) == inspect.signature(method)
@@ -103,7 +104,7 @@ def test_wire_corrections_and_credentials(caplog):
         with pytest.raises(AuthenticationError):
             c.tv.rate_tv(2, value=7)
         with pytest.raises(ValueError):
-            c.v4.lists.delete_list(8, confirm=False)
+            c.v4.lists.delete_list(8, confirm=False)  # ty: ignore[invalid-argument-type]  # Deliberate misuse
         with pytest.raises(ValueError):
             c.movies.rate_movie(1, "session", value=1.25)
     assert len(seen) == 8

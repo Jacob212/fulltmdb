@@ -22,19 +22,23 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.9"
       - name: Build and install the release candidate locally
         run: |
-          python -m pip install build
-          python -m build
-          python -m pip install dist/*.whl
-          python -m pip check
+          uv lock --check
+          uv build --no-sources
+          uv venv
+          uv pip install dist/*.whl
+          uv pip check
       - name: Check public reads from the installed wheel
         env:
           TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
-        run: python -I tools/live_read.py
+        run: .venv/bin/python -I tools/live_read.py
       - name: Check v3 account routes if configured
         env:
           TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
           SESSION_ID: ${{ secrets.SESSION_ID }}
           ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
-        run: python -I tools/live_read.py --account
+        run: .venv/bin/python -I tools/live_read.py --account

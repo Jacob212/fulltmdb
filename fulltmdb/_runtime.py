@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass
 from datetime import UTC
 from email.utils import parsedate_to_datetime
-from typing import Any, Self
+from typing import Any, Generic, Self, TypeVar
 from urllib.parse import quote
 
 import httpx
@@ -23,7 +23,7 @@ from ._errors import (
 from ._transport import AsyncSessionTransport, SessionTransport
 
 
-def require_token(value: str | None, name: str) -> str:
+def require_token(value: object, name: str) -> str:
     if (
         not isinstance(value, str)
         or not value
@@ -153,8 +153,11 @@ class Call:
         return random.uniform(0.1, 0.3) * 2**attempt
 
 
-class BaseRuntime:
-    _http: httpx.Client | httpx.AsyncClient
+ClientT = TypeVar("ClientT", httpx.Client, httpx.AsyncClient)
+
+
+class BaseRuntime(Generic[ClientT]):
+    _http: ClientT
 
     def __init__(
         self,
@@ -275,7 +278,7 @@ class BaseRuntime:
         return result
 
 
-class SyncRuntime(BaseRuntime):
+class SyncRuntime(BaseRuntime[httpx.Client]):
     def __init__(
         self,
         access_token: str,
@@ -341,7 +344,7 @@ class SyncRuntime(BaseRuntime):
         self.close()
 
 
-class AsyncRuntime(BaseRuntime):
+class AsyncRuntime(BaseRuntime[httpx.AsyncClient]):
     def __init__(
         self,
         access_token: str,

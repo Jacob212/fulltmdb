@@ -29,9 +29,9 @@ def clients(request):
         def create(handler, token="app", **kwargs):
             transport = httpx.MockTransport(handler)
             if runner:
-                client = AsyncTMDB(token, transport=transport, **kwargs)
-                stack.callback(lambda: runner.run(client.aclose()))
-                return client, runner.run
+                async_client = AsyncTMDB(token, transport=transport, **kwargs)
+                stack.callback(lambda: runner.run(async_client.aclose()))
+                return async_client, runner.run
             client = stack.enter_context(TMDB(token, transport=transport, **kwargs))
             return client, lambda value: value
 

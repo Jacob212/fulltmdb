@@ -45,11 +45,12 @@
 Run from a clean branch with development dependencies installed.
 
 ```sh
-python -m tools.refresh /tmp/tmdb-review --fetch
-python -m tools.refresh /tmp/tmdb-review --apply
-python -m tools.codegen check
-python -m pytest
-python -m build
+uv run --locked python -m tools.refresh /tmp/tmdb-review --fetch
+uv run --locked python -m tools.refresh /tmp/tmdb-review --apply
+uv run --locked python -m tools.codegen check
+uv run --locked ty check
+uv run --locked python -m pytest
+uv build --no-sources
 ```
 
 The first command downloads the two official documents to a staging directory
@@ -66,8 +67,8 @@ the new SHA-256 hashes in specs/lock.json. Run the following before the checks
 above. Never copy tokens from raw examples.
 
 ```sh
-python -m tools.codegen snapshot /tmp/tmdb-review/v3.json /tmp/tmdb-review/v4.json
-python -m tools.codegen generate
+uv run --locked python -m tools.codegen snapshot /tmp/tmdb-review/v3.json /tmp/tmdb-review/v4.json
+uv run --locked python -m tools.codegen generate
 ```
 
 Review the generated signature diff, security policy, migration notes and

@@ -9,7 +9,7 @@ plus compatibility adapters for the 162 functions in version 0.3.0.
 ## Installation
 
 This is a development preview for Python 3.11+. From this checkout, run
-`python -m pip install .`. The published 0.3.0 distribution lacks the new clients.
+`uv pip install .`. The published 0.3.0 distribution lacks the new clients.
 Set `TMDB_READ_ACCESS_TOKEN` to your application read token from
 [TMDB settings](https://www.themoviedb.org/settings/api).
 
@@ -84,15 +84,22 @@ These settings apply to the generated clients. Legacy `Setup` settings remain se
 
 ### Develop offline
 
-After installing development dependencies, generation and tests use only local files.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use
+Python 3.11 or newer. The first sync creates `.venv` and installs the development
+group from `uv.lock`. Run the following from the checkout without activating it.
 
 ```sh
-python -m pip install -r requirements.txt
-python -m tools.codegen generate
-python -m tools.codegen check
-python -m pytest
-python -m build
+uv sync --locked
+uv run --locked python -m tools.codegen generate
+uv run --locked python -m tools.codegen check
+uv run --locked ty check
+uv run --locked python -m pytest
+uv build --no-sources
 ```
+
+Use `uv add --dev` for development tools and commit dependency changes with
+the updated `uv.lock`. The wheel only requires the runtime dependencies.
+After syncing, use `uv run --locked --offline` for offline checks.
 
 The default suite mocks HTTPX and Requests and disables network sockets.
 The historical `test/v3` suite can overwrite ratings, favorites and watchlists.

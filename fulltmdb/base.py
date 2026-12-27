@@ -111,10 +111,10 @@ def _call(
                 for field in ("private", "no-store", "no-cache", "max-age=0")
             )
         ):
-            response.from_cache = False
+            response.from_cache = False  # ty: ignore[missing-attribute]  # Legacy Requests extension
             store = True
     if not use_json:
-        if store:
+        if store and cache is not None:
             cache.put(key, response)
         return response
     status = getattr(response, "status_code", 200)
@@ -128,6 +128,6 @@ def _call(
         isinstance(result, dict) and result.get("success") is False
     ):
         raise ResponseError("TMDB request failed", status)
-    if store:
+    if store and cache is not None:
         cache.put(key, response)
     return result

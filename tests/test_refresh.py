@@ -7,7 +7,7 @@ from tools import codegen, refresh
 
 
 def test_classify_changes():
-    old = {"GET /3/movie": {"parameters": [], "result": "object"}}
+    old = {"GET /3/movie": {"parameters": []}}
     new = deepcopy(old)
     extra = {"name": "region", "in": "query", "required": False}
     new["GET /3/movie"]["parameters"].append(extra)
