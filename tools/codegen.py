@@ -277,6 +277,90 @@ def render(snapshot):
     return format_python(template.render(groups=groups))
 
 
+def legacy_sources(snapshot):
+    """Generate adapters from the frozen 0.3.0 signatures and reviewed routes."""
+    signatures = json.loads((ROOT / "tests/legacy.json").read_text())
+    modules = {}
+    mapped = set()
+    aliases = {
+        "series_id": "tv_id",
+        "tv_episode_group_id": "group_id",
+        "account_object_id": "account_id",
+        "value": "rating",
+    }
+    for op in operations(snapshot):
+        legacy = RULES[op["key"]].get("legacy")
+        if not legacy or legacy in mapped:
+            continue
+        mapped.add(legacy)
+        mod, fn = legacy.rsplit(".", 1)
+        signature = signatures[legacy]
+        target = ROOT / "fulltmdb" / (mod.replace(".", "/") + ".py")
+        lines = modules.setdefault(
+            target,
+            [
+                "# Generated compatibility adapters for fulltmdb 0.3.0.",
+                "from ..base import _call, _segment",
+            ],
+        )
+        route = op["path"]
+        if legacy == "v3.accounts.details":
+            route = "/3/account"  # The legacy API accepts only a session ID.
+        if legacy == "v3.trending.trending":
+            route = "/3/trending/{media_type}/{time_window}"
+        args = [repr(op["verb"])]
+        path = route
+        for field in re.findall(r"{(\w+)}", route):
+            path = path.replace(
+                "{" + field + "}", "{_segment(" + aliases.get(field, field) + ")}"
+            )
+        args.append(("f" if "{" in path else "") + repr(path))
+        if "disable_cache" in signature:
+            args.append("disable_cache=disable_cache")
+        if op["policy"] == "public":
+            args.append("public=True")
+        if "**kwargs" in signature:
+            args.append(
+                "params=params if params is not None else kwargs"
+                if "params=" in signature
+                else "params=kwargs"
+            )
+        elif "session_id" in signature and "session_id" not in op["body"]:
+            args.append(
+                'params={"session_id":session_id'
+                + (',"confirm":confirm' if "confirm=" in signature else "")
+                + "}"
+            )
+        if "access_token" in signature and "access_token" not in op["body"]:
+            args.append("bearer=access_token")
+        if "payload" in signature:
+            args.append("payload=payload")
+        elif op["body"]:
+            args.append(
+                "payload={"
+                + ",".join(repr(k) + ":" + aliases.get(k, k) for k in op["body"])
+                + "}"
+            )
+        lines.extend(
+            [
+                f"def {fn}{signature}:",
+                f'    """{op["verb"]} {route}."""',
+                "    return _call(" + ", ".join(args) + ")",
+            ]
+        )
+    if mapped != signatures.keys():
+        raise ValueError("Missing legacy mappings")
+    for target, lines in modules.items():
+        if not any("_segment(" in line for line in lines):
+            lines[1] = "from ..base import _call"
+        yield target, format_python("\n".join(lines))
+
+
+def outputs(snapshot):
+    yield OUTPUT, render(snapshot)
+    yield from legacy_sources(snapshot)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["snapshot", "generate", "check"])
@@ -288,11 +372,11 @@ def main():
         SNAPSHOT.write_text(data)
         return
     snapshot = json.loads(SNAPSHOT.read_text())
-    source = render(snapshot)
-    if args.action == "generate":
-        OUTPUT.write_text(source)
-    elif not OUTPUT.exists() or OUTPUT.read_text() != source:
-        raise SystemExit("Stale client. Run python -m tools.codegen generate")
+    for path, source in dict(outputs(snapshot)).items():
+        if args.action == "generate":
+            path.write_text(source)
+        elif not path.exists() or path.read_text() != source:
+            raise SystemExit(f"Stale {path.name}. Run python -m tools.codegen generate")
     print(
         f"{len(RULES)} generated per client, {len(snapshot)} inventoried, {sum('excluded' in op for op in snapshot.values())} excluded"
     )

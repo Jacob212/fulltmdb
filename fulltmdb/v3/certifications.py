@@ -1,27 +1,16 @@
+# Generated compatibility adapters for fulltmdb 0.3.0.
 from ..base import _call
-
-'''
-All api requests under the cerifications tab in https://developers.themoviedb.org/3/cerifications
-'''
 
 
 def movie(disable_cache=False):
-    '''
-    Get an up to date list of the officially supported movie certifications on TMDb.
-
-    required:
-    optional:
-    '''
-
-    return _call('GET', 'https://api.themoviedb.org/3/certification/movie/list', disable_cache)
+    """GET /3/certification/movie/list."""
+    return _call(
+        "GET", "/3/certification/movie/list", disable_cache=disable_cache, public=True
+    )
 
 
 def tv(disable_cache=False):
-    '''
-    Get an up to date list of the officially supported TV show certifications on TMDb.
-
-    required:
-    optional:
-    '''
-
-    return _call('GET', 'https://api.themoviedb.org/3/certification/tv/list', disable_cache)
+    """GET /3/certification/tv/list."""
+    return _call(
+        "GET", "/3/certification/tv/list", disable_cache=disable_cache, public=True
+    )

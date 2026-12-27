@@ -2,7 +2,6 @@ import os
 import tempfile
 import unittest
 
-import requests_cache
 from fulltmdb import Setup, Changes
 
 
@@ -21,5 +20,5 @@ class CacheTest(unittest.TestCase):
                 self.assertFalse(getattr(bypassed, "from_cache", False))
             finally:
                 Setup.just_json(True)
-                requests_cache.uninstall_cache()
+                Setup.clear_cache()
                 os.chdir(old_dir)
