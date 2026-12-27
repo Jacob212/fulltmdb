@@ -1,7 +1,5 @@
 name: TMDB read-only verification
 on:
-  push:
-    branches: [codex/openapi-foundation]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +10,8 @@ jobs:
     if: >-
       github.repository == 'Jacob212/fulltmdb' &&
       github.actor == github.repository_owner &&
-      (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[live-read]'))
+      github.triggering_actor == github.repository_owner
+    environment: tmdb-testing
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:

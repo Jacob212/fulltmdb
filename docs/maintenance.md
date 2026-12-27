@@ -86,17 +86,26 @@ matrix before merging. The workflow never merges or publishes.
 
 The separate TMDB read-only verification workflow builds a wheel locally,
 installs it and runs a fixed set of public GET requests. It never uploads a
-distribution. Only the repository owner can trigger the job. Before merge,
-push a commit containing `[live-read]` on the review branch or rerun an
-existing verification job. After merge use manual dispatch on a trusted ref.
-The normal offline matrix does not use credentials.
+distribution. The job requires both the original actor and the person
+starting or rerunning it to be the owner of `Jacob212/fulltmdb`. Pushes and
+pull requests only run offline checks.
 
-Configure the GitHub Actions repository secret `TMDB_READ_ACCESS_TOKEN` with
+Once this workflow is on the default branch, open **Actions → TMDB read-only
+verification → Run workflow** and select the trusted branch to test.
+Inspect the selected commit before approving the `tmdb-testing` deployment.
+The environment's required reviewer rule controls access to its secrets.
+No branch allowlist is needed. Rerunning an older workflow uses its original
+definition, so start a fresh manual run.
+
+In the `tmdb-testing` environment, configure `TMDB_READ_ACCESS_TOKEN` with
 the API Read Access Token alone. A missing token or rejected request fails
 the run. The optional `SESSION_ID` secret enables an additional comparison
 between the legacy and current v3 account routes. If set, `ACCOUNT_ID` must
 match that session. Use a dedicated test account. Never paste credentials in
 issues, PRs or logs. The v4 public list check uses list 1 from the OpenAPI example.
+
+Remove duplicate repository-level credentials after moving them to the environment.
+GitHub can otherwise supply repository secrets to jobs outside the environment.
 
 These checks do not exercise ratings, favorites, token creation, logout,
 list clearing or deletion. In particular, successful reads do not establish
