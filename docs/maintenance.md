@@ -80,3 +80,24 @@ on a blocked update. Compatible changes run offline checks and propose a
 separate PR. GitHub Actions must have permission to create pull requests.
 GitHub may suppress downstream runs on bot-created PRs. Run the normal
 matrix before merging. The workflow never merges or publishes.
+
+## Read-only pre-release checks
+
+The separate TMDB read-only verification workflow builds a wheel locally,
+installs it and runs a fixed set of public GET requests. It never uploads a
+distribution. Only the repository owner can trigger the job. Before merge,
+push a commit containing `[live-read]` on the review branch or rerun an
+existing verification job. After merge use manual dispatch on a trusted ref.
+The normal offline matrix does not use credentials.
+
+Configure the GitHub Actions repository secret `TMDB_READ_ACCESS_TOKEN` with
+the API Read Access Token alone. A missing token or rejected request fails
+the run. The optional `SESSION_ID` secret enables an additional comparison
+between the legacy and current v3 account routes. If set, `ACCOUNT_ID` must
+match that session. Use a dedicated test account. Never paste credentials in
+issues, PRs or logs. The v4 public list check uses list 1 from the OpenAPI example.
+
+These checks do not exercise ratings, favorites, token creation, logout,
+list clearing or deletion. In particular, successful reads do not establish
+that the disputed v4 deletion route works. Keep the historical write suite
+disabled. Review destructive tests separately against disposable data.

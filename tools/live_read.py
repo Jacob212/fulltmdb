@@ -70,7 +70,7 @@ def main():
             account_reads(token)
         else:
             asyncio.run(public_reads(token))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - prevent leaking credential-bearing exceptions
         # Transport exception strings may include a session-bearing URL.
         status = getattr(exc, "status_code", None)
         sys.exit(f"Read check failed: {type(exc).__name__}, HTTP {status}")
