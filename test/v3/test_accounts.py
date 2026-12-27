@@ -41,7 +41,7 @@ class AccountsTest(unittest.TestCase):
         self.assertTrue('results' in result)
 
     def test_movie_watchlist(self):
-        result = Accounts.rated_tv_episodes(account_id, session_id=session_id)
+        result = Accounts.movie_watchlist(account_id, session_id=session_id)
         self.assertTrue('results' in result)
 
     def test_tv_show_watchlist(self):

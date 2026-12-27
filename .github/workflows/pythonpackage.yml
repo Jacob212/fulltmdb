@@ -1,36 +1,29 @@
 name: Build
-env:
-  TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }} 
-  SESSION_ID: ${{ secrets.SESSION_ID }}
-  ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
-on: [push]
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+  push:
+    branches: [master]
+permissions:
+  contents: read
 
 jobs:
-  build:
+  offline:
+    if: github.event.action != 'labeled' || github.event.label.name == 'live-test'
+    uses: ./.github/workflows/offline.yml
 
-    runs-on: ubuntu-latest
-    strategy:
-      max-parallel: 1
-      matrix:
-        python-version: [3.6, 3.7, 3.8, 3.9]
-
-    steps:
-    - uses: actions/checkout@v1
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v1
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-    - name: Lint with flake8
-      run: |
-        pip install flake8
-        # stop the build if there are Python syntax errors or undefined names
-        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-    - name: Test with unittest
-      run: |
-        python -m unittest discover
+  live-tests:
+    needs: offline
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.repository == 'Jacob212/fulltmdb' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      contains(github.event.pull_request.labels.*.name, 'live-test')
+    uses: ./.github/workflows/live-read.yml
+    # A reusable job must receive even environment-only secrets by name.
+    secrets:
+      TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
+      SESSION_ID: ${{ secrets.SESSION_ID }}
+      ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}

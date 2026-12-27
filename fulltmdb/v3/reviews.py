@@ -1,15 +1,12 @@
-from ..base import _call
-
-'''
-All api requests under the reviews tab in https://developers.themoviedb.org/3/reviews
-'''
+# Generated compatibility adapters for fulltmdb 0.3.0.
+from ..base import _call, _segment
 
 
 def details(review_id, disable_cache=False):
-    '''
-
-    required: review_id
-    optional:
-    '''
-
-    return _call('GET', f'https://api.themoviedb.org/3/review/{review_id}', disable_cache)
+    """GET /3/review/{review_id}."""
+    return _call(
+        "GET",
+        f"/3/review/{_segment(review_id)}",
+        disable_cache=disable_cache,
+        public=True,
+    )

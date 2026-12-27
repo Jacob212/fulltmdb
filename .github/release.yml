@@ -1,0 +1,20 @@
+changelog:
+  categories:
+    - title: Breaking changes
+      labels: [breaking]
+    - title: Security
+      labels: [security]
+    - title: TMDB API updates
+      labels: [tmdb-api]
+    - title: Features
+      labels: [enhancement, feature]
+    - title: Bug fixes
+      labels: [bug]
+    - title: Performance
+      labels: [performance]
+    - title: Documentation
+      labels: [documentation]
+    - title: Maintenance
+      labels: [tooling, dependencies]
+    - title: Other changes
+      labels: ["*"]

@@ -1,0 +1,10 @@
+{
+  "3": {
+    "url": "https://developer.themoviedb.org/openapi/tmdb-api.json",
+    "sha256": "1c709375fe994e58c5a35aba7c9abfa7f28aa7103ed6c2052ea5ab0b62af081b"
+  },
+  "4": {
+    "url": "https://developer.themoviedb.org/v4/openapi/tmdb-api.json",
+    "sha256": "6fb2190042b8ee2dcc9ab684eb8472d1686023ec3ea7d1d87d5765b2cc6b9bb4"
+  }
+}

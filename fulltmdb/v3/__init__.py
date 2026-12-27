@@ -23,3 +23,30 @@ from . import search as Search
 from . import seasons as Seasons
 from . import trending as Trending
 from . import tv as Tv
+
+# Expose lowercase module names to static checkers as well as runtime users.
+from . import accounts
+from . import authentication
+from . import certifications
+from . import changes
+from . import collections
+from . import companies
+from . import configuration
+from . import credits
+from . import discover
+from . import episode_groups
+from . import episodes
+from . import find
+from . import genres
+from . import guests
+from . import keywords
+from . import lists
+from . import movies
+from . import networks
+from . import people
+from . import providers
+from . import reviews
+from . import search
+from . import seasons
+from . import trending
+from . import tv

@@ -1,16 +1,24 @@
+import os
+import tempfile
 import unittest
+
 from fulltmdb import Setup, Changes
 
-Setup.set_cache(3600)
-Setup.clear_cache()
 
 class CacheTest(unittest.TestCase):
     def test_cache(self):
-        Setup.just_json(False)
-        result = Changes.movie()
-        result = Changes.movie()
-        result2 = Changes.movie(disable_cache=True)
-        Setup.just_json(True)
-        self.assertTrue(hasattr(result, 'from_cache'))
-        self.assertTrue(str(result.from_cache) == 'True')
-        self.assertFalse(hasattr(result2, 'from_cache'))
+        with tempfile.TemporaryDirectory() as tmp:
+            old_dir = os.getcwd()
+            try:
+                os.chdir(tmp)
+                Setup.set_cache(3600)
+                Setup.just_json(False)
+                Changes.movie()
+                cached = Changes.movie()
+                bypassed = Changes.movie(disable_cache=True)
+                self.assertTrue(cached.from_cache)
+                self.assertFalse(getattr(bypassed, "from_cache", False))
+            finally:
+                Setup.just_json(True)
+                Setup.clear_cache()
+                os.chdir(old_dir)
