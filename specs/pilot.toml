@@ -1,0 +1,22 @@
+["GET /3/movie/{movie_id}"]
+id = "movie-details"
+name = "Movies.details"
+policy = "public"
+
+["GET /3/search/movie"]
+id = "search-movie"
+name = "Search.movies"
+policy = "public"
+
+# TMDB's RAW_BODY omits the types shown by the request example.
+["POST /3/account/{account_id}/favorite"]
+id = "account-add-favorite"
+name = "Accounts.mark_as_favorite"
+policy = "session"
+body = {media_type = 'Literal["movie", "tv"]', media_id = "int", favorite = "bool"}
+
+# Despite the HTTP verb, this permanently removes every list item.
+["GET /4/list/{list_id}/clear"]
+id = "list-clear"
+name = "Lists.clear_list"
+policy = "destructive"
