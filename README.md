@@ -1,47 +1,19 @@
 # fulltmdb
-A wrapper for The Movie Database API v3 and v4 that only uses the read access token (not api key).
 
-![](https://github.com/Jacob212/fulltmdb/workflows/Build/badge.svg)
+Python clients for The Movie Database API v3 and v4. The development branch
+provides 173 generated operations for both synchronous and asynchronous use,
+plus compatibility adapters for the 162 functions in version 0.3.0.
+
+[API reference and coverage](docs/api.md) · [Migration and authentication](docs/migration.md) · [Maintainer guide](docs/maintenance.md)
 
 ## Installation
 
-Use the package manager [pip](https://pip.pypa.io/en/stable/) to install fulltmdb.
+This is a development preview for Python 3.11+. From this checkout, run
+`python -m pip install .`. The published 0.3.0 distribution lacks the new clients.
+Set `TMDB_READ_ACCESS_TOKEN` to your application read token from
+[TMDB settings](https://www.themoviedb.org/settings/api).
 
-```bash
-pip install fulltmdb
-```
-
-## Read Access Token
-
-To use this package you will need a read access token from The Movie Database. To get one, follow these steps:
-
-1) Create an account on [TMDB](https://www.themoviedb.org/account/signup)
-2) Then you can request an api key form [here](https://www.themoviedb.org/settings/api/request)
-3) Once your request as been aproved you can go to [here](https://www.themoviedb.org/settings/api) and copy the read access token at the bottom.
-
-## Basic Usage
-
-```python
-from fulltmdb import Setup, movies
-
-Setup.set_read_access_token('YOUR_READ_ACCESS_TOKEN')
-Setup.set_cache(3600)#Set the cache expire time. If you don't want to cache then remove this line.
-
-result = movies.popular()
-#returns a dictionary object with page, results, total_results and total_pages as keys.
-```
-
-## Contributing
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
-
-Please make sure to update tests as appropriate.
-
-## OpenAPI development preview
-
-This branch targets Python 3.11+ and exposes four operations through both
-`TMDB` and `AsyncTMDB`. The published 0.3.0 package does not include these clients.
-Existing module functions remain separate. In particular the old v4 functions
-still have the missing cache argument bug. Use the new client for the pilot.
+## Quick start
 
 ```python
 import os
@@ -122,28 +94,18 @@ python -m pytest
 python -m build
 ```
 
-The default suite uses HTTPX mock transports and disables network sockets.
+The default suite mocks HTTPX and Requests and disables network sockets.
 The historical `test/v3` suite can overwrite ratings, favorites and watchlists.
 It is excluded from normal pytest discovery and guarded by
 `FULLTMDB_ALLOW_LIVE_WRITES`. Leave it disabled. The signature baseline in
 `tests/legacy.json` comes from all 162 endpoint functions in the 0.3.0 wheel.
 
-### Review a spec update
+### Maintaining endpoint coverage
 
-1. Download the [v3](https://developer.themoviedb.org/openapi/tmdb-api.json)
-   and [v4](https://developer.themoviedb.org/v4/openapi/tmdb-api.json) files outside
-   the repo. Check the changes before updating SHA-256 pins in `specs/lock.json`.
-2. Run `python -m tools.codegen snapshot /path/to/v3.json /path/to/v4.json`.
-   This verifies both hashes and produces `specs/operations.json` with 174 route
-   records in the current baseline. V4 POST / is a documentation placeholder.
-   Only the four entries in `specs/pilot.toml` retain request metadata.
-3. Review changes to method names, credentials and body overrides. The favorite
-   body types come from the reviewed example because the schema says RAW_BODY.
-   List clearing is a destructive GET. Keep its explicit confirmation check.
-4. Regenerate, review the Python diff, update independent request fixtures and
-   run the checks above. Commit the inventory, pins and generated client together.
-   Never edit `fulltmdb/_generated.py` directly.
+The weekly update workflow compares TMDB documents with pinned snapshots and
+proposes compatible changes for review after merge. See the [maintainer guide](docs/maintenance.md)
+for the offline generation process, manual overrides and outstanding route verification.
 
-The generator supports the subset of OpenAPI used by this pilot. Four operations
-are generated out of 173 candidates. The inventory is not a live verification
-of any route. Automatic upstream updates and broader coverage are future work.
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+Follow [TMDB attribution requirements](https://developer.themoviedb.org/docs/faq)
+and credit JustWatch when displaying watch-provider data.

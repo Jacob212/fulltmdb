@@ -76,6 +76,7 @@ def project(files, pins=None):
                     or not op.get("responses")
                 ):
                     raise ValueError(f"Review path or responses for {key}")
+                entry["security"] = op.get("security", doc.get("security", []))
                 entry["parameters"] = []
                 for a in op.get("parameters", []):
                     if a.get("style") or "$ref" in a:
@@ -102,6 +103,9 @@ def project(files, pins=None):
                     )
                 schema = op["responses"]["200"]["content"]["application/json"]["schema"]
                 entry["result"] = schema["type"]
+                entry["response_hash"] = hashlib.sha256(
+                    json.dumps(schema, sort_keys=True).encode()
+                ).hexdigest()
                 entry["deprecated"] = op.get("deprecated", False)
                 if "requestBody" in op:
                     media = op["requestBody"]["content"]["application/json"]
@@ -356,8 +360,77 @@ def legacy_sources(snapshot):
         yield target, format_python("\n".join(lines))
 
 
+def reference(snapshot):
+    ops = operations(snapshot)
+    lines = [
+        "# Generated API reference",
+        "",
+        ("Use these methods on either `TMDB` or `AsyncTMDB`. Await each async call. "
+        "Methods return Python dictionaries or lists. See [migration notes](migration.md) for the original module interface."),
+        "",
+        ("The policy column describes the required credentials. All methods need an application token at client construction. "
+        "Only public reads can be retried or cached. `app` always bypasses both. "
+        "`session` requires a v3 session. `session_or_guest` accepts either a session or a guest ID. "
+        "`user` requires a v4 user token. Optional policies use the respective credential when present."),
+        "",
+        "## Coverage",
+        "",
+        "| Version | Operations | Sync | Async |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for version in ("3", "4"):
+        n = sum(op["path"].startswith("/" + version + "/") for op in ops)
+        lines.append(f"| v{version} | {n} | {n} | {n} |")
+    lines.extend(
+        [
+            "",
+            (f"Both clients cover {len(ops)} reviewed operations from {len(snapshot)} inventory entries. "
+            "The offline dispatch suite exercises every generated method against mock HTTP. "
+            "These counts describe code generation, not successful live calls."),
+            "",
+        ]
+    )
+    for key, entry in snapshot.items():
+        if "excluded" in entry:
+            lines.append(f"- Excluded `{key}` — {entry['excluded']}")
+    groups = {}
+    for op in ops:
+        rule = RULES[op["key"]]
+        group = rule["name"].rsplit(".", 1)[0]
+        groups.setdefault(group, []).append(op)
+    lines.extend(
+        [
+            "",
+            "## Groups",
+            "",
+            " · ".join(f"[{g}](#{g.replace('.', '')})" for g in sorted(groups)),
+        ]
+    )
+    for group, entries in sorted(groups.items()):
+        lines.extend(["", f"## {group}", ""])
+        for op in sorted(entries, key=lambda item: item["name"]):
+            rule = RULES[op["key"]]
+            lines.extend(
+                [
+                    f"### {rule['name']}",
+                    "",
+                    "```python",
+                    f"{rule['name']}({op['args']}) -> {op['result']}",
+                    "```",
+                    "",
+                    f"`{op['verb']} {op['path']}` · `{op['policy']}`"
+                    + (" · **Requires confirm=True**" if op["confirm"] else ""),
+                    "",
+                ]
+            )
+            if "legacy" in rule:
+                lines.extend([f"Legacy function · `fulltmdb.{rule['legacy']}`", ""])
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def outputs(snapshot):
     yield OUTPUT, render(snapshot)
+    yield ROOT / "docs/api.md", reference(snapshot)
     yield from legacy_sources(snapshot)
 
 
