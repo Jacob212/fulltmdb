@@ -13,7 +13,7 @@ NUMBER = r"(?:0|[1-9][0-9]*)"
 VERSION = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}((?:a|b|rc){NUMBER})?")
 
 
-def destination(version: str, tag: str, prerelease: bool) -> str:
+def check_version(version: str, tag: str, prerelease: bool) -> None:
     match = VERSION.fullmatch(version)
     if not match or tag != f"v{version}":
         raise ValueError(
@@ -21,7 +21,6 @@ def destination(version: str, tag: str, prerelease: bool) -> str:
         )
     if bool(match[1]) is not prerelease:
         raise ValueError("GitHub pre-release checkbox disagrees with the version")
-    return "test.pypi.org" if prerelease else "pypi.org"
 
 
 def check_commit(tag: str, sha: str, branch: str) -> None:
@@ -35,10 +34,10 @@ def check_commit(tag: str, sha: str, branch: str) -> None:
     )
 
 
-def check_available(host: str, version: str) -> None:
+def check_available(version: str) -> None:
     try:
-        with urlopen(f"https://{host}/pypi/fulltmdb/{version}/json", timeout=15):
-            raise ValueError(f"fulltmdb {version} already exists on {host}")
+        with urlopen(f"https://pypi.org/pypi/fulltmdb/{version}/json", timeout=15):
+            raise ValueError(f"fulltmdb {version} already exists on pypi.org")
     except HTTPError as error:
         if error.code != 404:
             raise
@@ -49,12 +48,12 @@ def main() -> None:
     tag = release["tag_name"]
     project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
     version = project["version"]
-    host = destination(version, tag, release["prerelease"])
+    check_version(version, tag, release["prerelease"])
     if project["name"] != "fulltmdb" or os.environ["GITHUB_REF"] != f"refs/tags/{tag}":
         raise ValueError("Unexpected project or release ref")
     check_commit(tag, os.environ["GITHUB_SHA"], os.environ["DEFAULT_BRANCH"])
-    check_available(host, version)
-    print(f"Validated fulltmdb {version} for {host}")
+    check_available(version)
+    print(f"Validated fulltmdb {version} for pypi.org")
 
 
 if __name__ == "__main__":

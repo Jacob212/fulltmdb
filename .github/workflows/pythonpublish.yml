@@ -19,7 +19,7 @@ jobs:
     needs: checks
     if: github.event_name == 'release' && needs.checks.outputs.artifact != '' && github.repository == 'Jacob212/fulltmdb'
     runs-on: ubuntu-latest
-    environment: ${{ github.event.release.prerelease && 'testpypi' || 'pypi' }}
+    environment: pypi
     permissions:
       id-token: write
     steps:
@@ -30,7 +30,6 @@ jobs:
           path: dist
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
-          repository-url: ${{ github.event.release.prerelease && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
           attestations: true
 
   attach:

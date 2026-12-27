@@ -23,7 +23,7 @@ jobs:
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           version: "0.13.9"
-      - name: Validate release tag, commit and destination
+      - name: Validate release tag, commit and PyPI availability
         if: github.event_name == 'release'
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}

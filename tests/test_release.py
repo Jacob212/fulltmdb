@@ -5,15 +5,13 @@ from urllib.error import HTTPError
 
 import pytest
 
-from tools.check_release import check_available, check_commit, destination
+from tools.check_release import check_available, check_commit, check_version
 
 
 @pytest.mark.parametrize("suffix", ["", "a1", "b2", "rc10"])
-def test_destination(suffix: str):
+def test_check_version(suffix: str):
     version = "0.4.0" + suffix
-    assert destination(version, "v" + version, bool(suffix)) == (
-        "test.pypi.org" if suffix else "pypi.org"
-    )
+    check_version(version, "v" + version, bool(suffix))
 
 
 @pytest.mark.parametrize(
@@ -30,21 +28,22 @@ def test_destination(suffix: str):
 )
 def test_reject_invalid_release(version: str, tag: str, preview: bool):
     with pytest.raises(ValueError):
-        destination(version, tag, preview)
+        check_version(version, tag, preview)
 
 
 def test_index_requires_explicit_absence():
     with patch("tools.check_release.urlopen") as request:
         with pytest.raises(ValueError, match="already exists"):
-            check_available("pypi.org", "0.4.0")
+            check_available("0.4.0")
         request.assert_called_once_with(
             "https://pypi.org/pypi/fulltmdb/0.4.0/json", timeout=15
         )
         request.side_effect = HTTPError("", 404, "", Message(), None)
-        check_available("test.pypi.org", "0.4.0rc1")
+        check_available("0.4.0rc1")
+        request.assert_called_with("https://pypi.org/pypi/fulltmdb/0.4.0rc1/json", timeout=15)
         request.side_effect = HTTPError("", 503, "", Message(), None)
         with pytest.raises(HTTPError):
-            check_available("pypi.org", "0.4.0")
+            check_available("0.4.0")
 
 
 def test_commit_must_match_tag_and_belong_to_default_branch():
